@@ -374,6 +374,8 @@ export ENABLE_LSP_TOOLS=1
 
 # 1Password CLI plugins
 [[ -f "$HOME/.config/op/plugins.sh" ]] && source "$HOME/.config/op/plugins.sh"
+# SSH 進來且用戶端用 SendEnv 帶了 GH_TOKEN → 不走本機 op（遠端按不到 Touch ID）
+[[ -n "$SSH_CONNECTION" && -n "$GH_TOKEN" ]] && unalias gh 2>/dev/null
 
 # Cursor style: solid block
 echo -ne '\e[2 q'  # Set default cursor to solid block
