@@ -90,11 +90,10 @@ if [[ "$TERM_PROGRAM" == "WarpTerminal" && -z "$WARP_FULL_ZSHRC" ]]; then
   export BUN_INSTALL="$HOME/.bun"
   export PATH="$BUN_INSTALL/bin:$PATH"
 
-  # --- Proxy + dotfiles secrets ---
+  # --- Proxy ---
+  # (secrets are NOT exported into every shell: go-tools reads NTFY_TOPIC etc.
+  #  from macOS Keychain service "claude-go-tools"; projects use `op run`)
   [[ -f "$HOME/.HTTPCONFIG" ]] && source "$HOME/.HTTPCONFIG"
-  if [[ -f "$DOTFILES/.env" ]]; then
-    set -a; source "$DOTFILES/.env"; set +a
-  fi
 
   # --- Python venv auto-activate ---
   [[ -f ".venv/bin/activate" ]] && source .venv/bin/activate
@@ -626,11 +625,7 @@ export PATH=/usr/local/go/bin:$PATH
 # HTTP Proxy (sourced from separate config file for security)
 [[ -f "$HOME/.HTTPCONFIG" ]] && source "$HOME/.HTTPCONFIG"
 
-# Dotfiles .env (secrets not committed to git)
-# set -a/+a exports everything the file defines; survives quotes/spaces unlike xargs
-if [[ -f "$DOTFILES/.env" ]]; then
-  set -a; source "$DOTFILES/.env"; set +a
-fi
+# (Dotfiles .env no longer sourced: secrets live in 1Password / Keychain)
 
 # bun completions ($HOME, not /home/...: stat'ing /home on macOS triggers autofs, ~23ms)
 [[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"

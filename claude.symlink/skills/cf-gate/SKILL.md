@@ -23,7 +23,8 @@ an email login before a site renders. Wraps the Cloudflare API in
    token scopes. Minting that token in the dashboard is the **only** GUI step.
 2. Verify: run the `whoami` command below. It must print `credentials valid`.
 
-`.env` is gitignored — never commit it.
+`.env` is gitignored — never commit it. Values may be 1Password `op://` references;
+the script then re-runs itself under `op run` automatically (may prompt Touch ID).
 
 ## Usage
 

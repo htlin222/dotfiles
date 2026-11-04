@@ -51,9 +51,14 @@ turso) gate live tests behind `*_LIVE_TEST` env vars — skipped by default.
 
 ## Env / secrets
 
-Read via `pkg/dotenv` (env var, falling back to gitignored `.env`; see
-`.env.example`): `GROQ_API_KEY`, `ELEVENLABS_API_KEY` (+ voice/model
-overrides), `NTFY_TOPIC`, `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`.
+Read via `pkg/dotenv.Get`, lookup order: env var → macOS Keychain
+(service `claude-go-tools`, account = key name) → gitignored `.env`
+(`op://` refs there are never returned — hooks can't wait for Touch ID).
+Keys: `GROQ_API_KEY`, `ELEVENLABS_API_KEY` (+ voice/model overrides),
+`NTFY_TOPIC`, `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`. Source of truth is
+1Password (`Env/env-claude-go-tools`, `Personal/groq`); after rotating,
+update the Keychain copy:
+`security add-generic-password -U -s claude-go-tools -a <KEY> -w`.
 Behavior toggles: `CLAUDE_STOP_AND_KILL`, `FORCE_DELEGATION`.
 Logs land in `~/.claude/logs/*.jsonl` (metrics, events, edits, sessions);
 `metrics.AppendJSONL` rotates any log >10MB to `<name>.1`. `prompts.jsonl`
