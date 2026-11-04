@@ -103,7 +103,6 @@ Config/docs (.md, CLAUDE.md, plans/\*, settings.json, Makefile, .gitignore, go-t
 - MODES.md - Mode details
 - PRINCIPLES.md - Design principles
 
-@RTK.md
 
 ## MCQ 批量筆記構建 (enrich-note 項目)
 
