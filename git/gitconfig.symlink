@@ -172,6 +172,8 @@
 # Last include wins, so anything here beats the settings above.
 [include]
 	path = ~/.gitconfig.local
+[http "https://github.com/"]
+	proxy = socks5h://127.0.0.1:40000
 [url "git@github.com:"]
 	insteadOf = https://github.com/
 [url "git@gist.github.com:"]

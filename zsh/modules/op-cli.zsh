@@ -71,3 +71,23 @@ huggingface-cli() { hf-env command huggingface-cli "$@"; }
 # rclone.conf is encrypted; rclone runs this command only when it needs to
 # decrypt (lazy). rclone splits it like CSV on spaces, so use double quotes.
 export RCLONE_PASSWORD_COMMAND='op read --no-newline "op://Dev/rclone config password/password"'
+
+# --- gh inside herdr (agent panes) -------------------------------------------
+# Agents in herdr call gh constantly; the op plugin's Touch ID prompt blocks
+# unattended panes. Inside herdr only, use a *fine-grained, repo-scoped,
+# expiring* PAT cached in Keychain (service gh-agent-token). Ghostty and other
+# terminals keep the full-power token behind the op plugin.
+# Falls back to the op plugin when the Keychain item is missing.
+#   setup:  security add-generic-password -U -a "$USER" -s gh-agent-token -w
+#   rotate: same command; also update op://Dev/gh agent token
+if [[ -n "$HERDR_PANE_ID" ]]; then
+  unalias gh 2>/dev/null
+  function gh {
+    local t
+    if t=$(security find-generic-password -a "$USER" -s gh-agent-token -w 2>/dev/null); then
+      GH_TOKEN="$t" command gh "$@"
+    else
+      op plugin run -- gh "$@"
+    fi
+  }
+fi

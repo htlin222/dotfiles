@@ -709,3 +709,9 @@ export PATH=/Users/htlin/.kilo/bin:$PATH
 
 # Added by Antigravity IDE
 export PATH="/Users/htlin/.antigravity-ide/antigravity-ide/bin:$PATH"
+
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -C
+# <<< grok installer <<<
