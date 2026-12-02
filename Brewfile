@@ -193,6 +193,8 @@ brew "difftastic"
 brew "direnv"
 # Terminal visual disk space navigator
 brew "diskonaut"
+# Configure macOS display resolutions, rotations and arrangement from the CLI
+brew "displayplacer"
 # Pack, ship and run any application as a lightweight container
 brew "docker"
 # Text processing system for reStructuredText

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.htlin.fix-screens</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/htlin/.dotfiles/bin/fix-screens</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>WatchPaths</key>
+  <array>
+    <string>/Library/Preferences/com.apple.windowserver.displays.plist</string>
+  </array>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/tmp/fix-screens.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/fix-screens.log</string>
+</dict>
+</plist>
