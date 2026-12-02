@@ -103,7 +103,6 @@ Config/docs (.md, CLAUDE.md, plans/\*, settings.json, Makefile, .gitignore, go-t
 - MODES.md - Mode details
 - PRINCIPLES.md - Design principles
 
-@RTK.md
 
 ## MCQ 批量筆記構建 (enrich-note 項目)
 
@@ -191,4 +190,4 @@ for qid in QID_LIST:
 
 - 5 題：5-10 分鐘
 - 50 題：30-45 分鐘
-ALWAYS ask questions via mcp**spokenly**ask_user_dictation (load via ToolSearch if needed), never as plain text. I use Spokenly for voice input.
+- 500 題：3-5 小時（取決於 OpenEvidence API 速度）
