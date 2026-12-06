@@ -1,0 +1,49 @@
+#!/bin/bash
+# fix-screens — 確保外接螢幕維持正確的解析度 / 旋轉 / 排列。
+# 由 LaunchAgent com.htlin.fix-screens 只在登入時呼叫一次；之後可在系統設定自由調整。
+# 只在狀態不符時才套用（idempotent），用 EDID serial id 辨識螢幕（系統更新後 UUID 會變，serial 不會）。
+set -u
+
+DP=/opt/homebrew/bin/displayplacer
+MAIN="s874520647"   # Acer SA322QU 32"
+RIGHT="s959863123"  # DELL U2414H 24"
+
+MAIN_CFG="id:$MAIN res:2560x1440 hz:60 color_depth:8 scaling:off origin:(0,0) degree:0"
+RIGHT_CFG="id:$RIGHT res:1080x1920 hz:60 color_depth:8 scaling:off origin:(2560,-240) degree:90"
+
+log() { echo "$(date '+%F %T') $*"; }
+
+# 取出某個 serial 的 "Resolution|Origin|Rotation" 摘要
+state_of() {
+  awk -v s="$1" '
+    /^Persistent screen id:/ { cur="" }
+    /^Serial screen id:/     { cur=$4 }
+    cur==s && /^Resolution:/ { r=$2 }
+    cur==s && /^Origin:/     { o=$2 }
+    cur==s && /^Rotation:/   { d=$2 }
+    END { if (r!="") print r "|" o "|" d }
+  ' <<<"$LIST"
+}
+
+# 登入初期螢幕可能還沒上線，最多等 30 秒
+for _ in $(seq 1 15); do
+  LIST="$("$DP" list 2>/dev/null)"
+  grep -q "$MAIN" <<<"$LIST" && grep -q "$RIGHT" <<<"$LIST" && break
+  sleep 2
+done
+
+m="$(state_of "$MAIN")"
+r="$(state_of "$RIGHT")"
+
+if [[ -z "$m" || -z "$r" ]]; then
+  log "skip: screens not both connected (main='$m' right='$r')"
+  exit 0
+fi
+
+if [[ "$m" == "2560x1440|(0,0)|0" && "$r" == "1080x1920|(2560,-240)|90" ]]; then
+  exit 0
+fi
+
+log "mismatch: main=$m right=$r → applying"
+"$DP" "$MAIN_CFG" "$RIGHT_CFG"
+log "applied (exit $?)"

@@ -2,7 +2,8 @@ background = #fafafa
 foreground = #1a1a1a
 
 # 亮模式下強制前景/背景最低對比，太淡的顏色自動壓深（保留顏色資訊）
-minimum-contrast = 4.5
+minimum-contrast = 3.5
+faint-opacity = 0.75
 cursor-color = #d02020
 cursor-text = #fafafa
 selection-background = #add6ff
@@ -10,20 +11,20 @@ selection-foreground = #1a1a1a
 
 # ANSI (0-7)
 palette = 0=#1a1a1a
-palette = 1=#c41a16
-palette = 2=#007400
-palette = 3=#aa5500
-palette = 4=#0451a5
-palette = 5=#a626a4
-palette = 6=#0184bc
+palette = 1=#d70000
+palette = 2=#008a00
+palette = 3=#a86400
+palette = 4=#005fd7
+palette = 5=#b000b0
+palette = 6=#007a90
 palette = 7=#d0d0d0
 
 # Bright (8-15)
-palette = 8=#505050
-palette = 9=#e45649
-palette = 10=#50a14f
-palette = 11=#c18401
-palette = 12=#4078f2
-palette = 13=#ca1243
-palette = 14=#20a5ba
+palette = 8=#6c6c6c
+palette = 9=#e00000
+palette = 10=#009400
+palette = 11=#b07800
+palette = 12=#1a5fff
+palette = 13=#d0007a
+palette = 14=#008fb0
 palette = 15=#fafafa

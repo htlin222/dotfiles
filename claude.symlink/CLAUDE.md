@@ -191,5 +191,3 @@ for qid in QID_LIST:
 - 5 題：5-10 分鐘
 - 50 題：30-45 分鐘
 - 500 題：3-5 小時（取決於 OpenEvidence API 速度）
-
-ALWAYS ask questions via mcp**spokenly**ask_user_dictation (load via ToolSearch if needed), never as plain text. I use Spokenly for voice input.
