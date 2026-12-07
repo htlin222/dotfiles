@@ -94,6 +94,7 @@ install_zsh_plugins() {
     'fzf-tab|plugins|https://github.com/Aloxaf/fzf-tab' \
     'zsh-autopair|plugins|https://github.com/hlissner/zsh-autopair' \
     'zsh-lazyload|plugins|https://github.com/qoomon/zsh-lazyload' \
+    'zsh-defer|plugins|https://github.com/romkatv/zsh-defer' \
     'zsh-auto-notify|plugins|https://github.com/MichaelAquilina/zsh-auto-notify.git'; do
     name=${entry%%|*}
     kind=${entry#*|}

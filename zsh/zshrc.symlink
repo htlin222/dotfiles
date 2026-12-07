@@ -1,4 +1,5 @@
-zmodload zsh/zprof
+# zprof wraps every function call, so load it only when profiling (ZSH_DEBUGRC=1)
+[[ -n "${ZSH_DEBUGRC+1}" ]] && zmodload zsh/zprof
 
 #############################
 ### General configuration ###
@@ -119,7 +120,7 @@ fi
 
 # Cache directory setup
 ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-$HOME/.cache/zsh}"
-mkdir -p "$ZSH_CACHE_DIR"
+[[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
 ZSH_COMPDUMP="$ZSH_CACHE_DIR/.zcompdump-$SHORT_HOST-$ZSH_VERSION"
 
 # Skip global compinit - we'll handle it ourselves
@@ -250,12 +251,20 @@ ZSH_WEB_SEARCH_ENGINES=(
 # silences Ghostty's own integration, not OMZ's. Must be set before OMZ loads.
 DISABLE_AUTO_TITLE=true
 
-# Load oh-my-zsh
+# grok completions: on fpath BEFORE oh-my-zsh runs compinit, so the single
+# compinit picks them up (see the grok installer block at the end of the file).
+fpath=(~/.grok/completions/zsh $fpath)
+
+# Load oh-my-zsh. The _omz_fast_* pair only spares OMZ's startup forks and
+# fpath re-glob (see modules/omz_fast_start.zsh); what OMZ loads is unchanged.
+source "$DOTFILES/zsh/modules/omz_fast_start.zsh"
+_omz_fast_begin
 if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
   source "$ZSH/oh-my-zsh.sh"
 else
   echo "Warning: oh-my-zsh not found at $ZSH" >&2
 fi
+_omz_fast_end
 
 ##############################
 ### carapace completions   ###
@@ -310,11 +319,13 @@ _load_prompt_plugins() {
   done
 }
 autoload -Uz add-zsh-hook
-add-zsh-hook precmd _load_prompt_plugins
 
 # Keypress-based loading with error handling
 _load_keypress_plugins() {
   zle -D zle-line-init 2>/dev/null
+  _source_keypress_plugins
+}
+_source_keypress_plugins() {  # (zsh-defer calls this directly: no zle-line-init to drop)
   for plugin in "${KEYPRESS_PLUGINS[@]}"; do
     local plugin_path=$(_find_plugin_path "$plugin")
     if [[ -n "$plugin_path" ]]; then
@@ -322,7 +333,6 @@ _load_keypress_plugins() {
     fi
   done
 }
-zle -N zle-line-init _load_keypress_plugins
 
 # Deferred plugin loading - loads once after first command
 _load_deferred_plugins() {
@@ -342,7 +352,22 @@ _load_deferred_plugins() {
   # Drop it here, after the plugin loads; `pnpm init` stays reachable as `pini`.
   unalias pi 2>/dev/null && alias pini='pnpm init'
 }
-add-zsh-hook precmd _load_deferred_plugins
+
+# When to run the three loaders. Same order as before (prompt → deferred →
+# keypress), but with zsh-defer they run while zle sits idle AFTER the prompt
+# is drawn, so the first prompt and the first keystroke never wait for them
+# (~85ms). -dm: don't re-run chpwd/precmd hooks after each one.
+# Without zsh-defer: the old triggers (first precmd / first zle-line-init).
+if [[ -r "$ZSH/custom/plugins/zsh-defer/zsh-defer.plugin.zsh" ]]; then
+  source "$ZSH/custom/plugins/zsh-defer/zsh-defer.plugin.zsh"
+  zsh-defer -dm _load_prompt_plugins
+  zsh-defer -dm _load_deferred_plugins
+  zsh-defer -dm _source_keypress_plugins
+else
+  add-zsh-hook precmd _load_prompt_plugins
+  add-zsh-hook precmd _load_deferred_plugins
+  zle -N zle-line-init _load_keypress_plugins
+fi
 
 # Terminal/tab title = short hostname (overrides Ghostty's pwd-based title).
 # $HOST is zsh-builtin; %m in print -P gives the short hostname.
@@ -365,7 +390,7 @@ fi
 # GPG_TTY: pinentry-curses needs to know the real terminal, else it hangs/guesses
 # (critical over SSH). Point the running agent at this tty too, for `loadkeys`.
 if [[ -t 1 ]]; then
-  export GPG_TTY=$(tty)
+  export GPG_TTY=$TTY  # zsh builtin, same value as $(tty) without the fork
   command -v gpg-connect-agent >/dev/null 2>&1 && { gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1 &| }
 fi
 
@@ -606,10 +631,16 @@ export PATH=~/.npm-global/bin:$PATH
 # Added by Antigravity
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
-# Background compile modules for faster future loads
+# Background compile modules (and oh-my-zsh, its eager plugins, ~/.p10k.zsh)
+# for faster future loads. zsh only uses a .zwc that is newer than its source,
+# so a stale one is ignored, never wrong; this just re-creates it.
 {
-  for f in "$DOTFILES/zsh/modules"/*.zsh; do
-    if [[ -f "$f" && (! -f "$f.zwc" || "$f" -nt "$f.zwc") ]]; then
+  for f in "$DOTFILES/zsh/modules"/*.zsh \
+           "$ZSH/oh-my-zsh.sh" "$ZSH"/lib/*.zsh(N) \
+           "$ZSH"/plugins/${^EAGER_PLUGINS}/*.plugin.zsh(N) \
+           "$ZSH"/custom/plugins/${^EAGER_PLUGINS}/*.plugin.zsh(N) \
+           ~/.p10k.zsh; do
+    if [[ -f "$f" && -w "${f:h}" && (! -f "$f.zwc" || "$f" -nt "$f.zwc") ]]; then
       zcompile "$f"
     fi
   done
@@ -648,12 +679,13 @@ zshexit() {
   disown -a 2>/dev/null
 
   # 3. Graceful kill of direct children (p10k workers, gitstatusd, etc.)
+  #    (No `pkill -f "p10k.worker.*$$"` / `"gitstatusd.*-s.*$$"`: those patterns
+  #    can never match — p10k has no process named p10k.worker and gitstatusd's
+  #    argv never contains our PID — yet each full-argv scan cost ~17ms per exit.)
   pkill -TERM -P $$ 2>/dev/null
-  pkill -TERM -f "p10k.worker.*$$" 2>/dev/null
-  pkill -TERM -f "gitstatusd.*-s.*$$" 2>/dev/null
 
   # 4. Force-kill stragglers in background so exit doesn't block
-  ( sleep 0.15; pkill -KILL -P $$ 2>/dev/null; pkill -KILL -f "p10k.worker.*$$" 2>/dev/null ) &!
+  ( sleep 0.15; pkill -KILL -P $$ 2>/dev/null ) &!
 
   # 5. If parent is mosh-server (i.e. not nested in tmux/screen), kill it
   #    directly to skip mosh's UDP state-sync teardown that causes exit hangs.
@@ -698,8 +730,7 @@ fi
 # Kiro CLI post block. Keep at the bottom of this file.
 [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
 
-# bun completions
-[ -s "/Users/htlin/.bun/_bun" ] && source "/Users/htlin/.bun/_bun"
+# bun completions: already sourced above (same file); a second source only re-ran it
 
 # kilo
 export PATH=/Users/htlin/.kilo/bin:$PATH
@@ -712,6 +743,8 @@ export PATH="/Users/htlin/.antigravity-ide/antigravity-ide/bin:$PATH"
 
 # >>> grok installer >>>
 export PATH="$HOME/.grok/bin:$PATH"
-fpath=(~/.grok/completions/zsh $fpath)
-autoload -Uz compinit && compinit -C
+fpath=(~/.grok/completions/zsh $fpath)  # (typeset -U: just moves it back to the front)
+# The entry is ALSO added above oh-my-zsh so OMZ's compinit covers it; the
+# `compinit -C` that used to be here re-read a stale ~/.zcompdump (dropping
+# completions registered since) and cost ~10ms per shell.
 # <<< grok installer <<<
