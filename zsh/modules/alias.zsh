@@ -111,7 +111,6 @@ alias lns="ln -s"
 alias demo="cd ~/Dropbox/scripts/demo"
 alias ranger='joshuto --output-file /tmp/joshutodir; LASTDIR=`cat /tmp/joshutodir`; cd "$LASTDIR"'
 alias vc='vimconfig'
-alias bm='vim $DOTFILES/bookmark.zsh'
 alias brewdump='brew bundle dump --describe --force'
 alias c='clear'
 # alias cdf='cd $(find . -type d -print | fzf)'
