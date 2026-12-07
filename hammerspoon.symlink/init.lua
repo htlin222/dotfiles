@@ -1,7 +1,7 @@
 require("reload")
 require("elecom_scroll")
-require("zoom") -- 右鍵長按：以游標為中心平滑放大（⌃⌥⌘Z 開關）
-require("spotlight") -- 左鍵按住：羽化亮圈、外圍變暗（⌃⌥⌘F 開關）
+-- require("zoom") -- 右鍵長按：以游標為中心平滑放大（⌃⌥⌘Z 開關）
+-- require("spotlight") -- 左鍵按住：羽化亮圈、外圍變暗（⌃⌥⌘F 開關）
 -- require "headphone"
 -- require "hotkey"
 -- require("ime") -- Change input method on different app
