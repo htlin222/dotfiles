@@ -122,7 +122,6 @@ The configuration includes 100+ custom functions covering:
 
 ## Shell Integration
 
-- **Tmux**: Auto-starts tmux in WezTerm
 - **FZF**: Configured with custom colors and fd integration
 - **Powerlevel10k**: Theme with instant prompt for fast startup
 - **Atuin**: History search integration (deferred loading)

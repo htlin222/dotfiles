@@ -10,12 +10,6 @@
   </array>
   <key>RunAtLoad</key>
   <true/>
-  <key>WatchPaths</key>
-  <array>
-    <string>/Library/Preferences/com.apple.windowserver.displays.plist</string>
-  </array>
-  <key>ThrottleInterval</key>
-  <integer>10</integer>
   <key>StandardOutPath</key>
   <string>/tmp/fix-screens.log</string>
   <key>StandardErrorPath</key>

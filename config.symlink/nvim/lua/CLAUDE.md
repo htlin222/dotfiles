@@ -52,7 +52,7 @@ This is a sophisticated Neovim configuration built on NvChad v2.5, heavily custo
 
 ### Core Structure
 - **init.lua**: Entry point that bootstraps lazy.nvim and loads NvChad
-- **lua/init.lua**: Environment detection (VSCode, WezTerm) and conditional loading
+- **lua/init.lua**: Environment detection (VSCode) and conditional loading
 - **lua/options.lua**: Neovim settings and options
 - **lua/mappings.lua**: Key bindings organized by functionality
 - **lua/plugins/**: Individual plugin specifications with lazy-loading rules
@@ -64,7 +64,6 @@ This is a sophisticated Neovim configuration built on NvChad v2.5, heavily custo
 1. **Environment-Aware Configuration**: The config adapts based on whether it's running in:
    - Regular Neovim
    - VSCode Neovim extension
-   - WezTerm terminal
 
 2. **Language Server Protocol (LSP)**: Extensive LSP configurations in `lua/configs/lspconfig.lua` with:
    - Debounced text changes (1.5s) for performance

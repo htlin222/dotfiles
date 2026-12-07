@@ -176,6 +176,14 @@ type = "plugin_action"
 command = "herdr-floax.toggle"
 description = "floating scratch popup (tmux: prefix+i), via herdr-floax"
 
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+command = 'config="${HERDR_CONFIG_PATH:-$HOME/.config/herdr/config.toml}"; exec python3 "${config%/*}/ai-quota.py"'
+description = "AI 額度"
+width = 74
+height = 13
+
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
 # [keys.indexed]

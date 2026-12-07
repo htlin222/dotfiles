@@ -161,3 +161,14 @@ config.symlink/browser-harness/version-cache.json
 # goanna's viewer PIN lives in the LaunchAgent plist (outside this repo); this
 # only guards against a convenience copy being dropped back into ~/.config.
 **/*.pin
+
+# 1Password SSH agent config (contains vault IDs)
+config.symlink/1Password/
+
+# Home cleanup 2026-11-21: generated schemas and local package resolution
+config.symlink/gws/cache/
+config.symlink/opencode/package-lock.json
+**/.ruff_cache/
+
+# Home cleanup: generated files and machine-local state
+node_modules/

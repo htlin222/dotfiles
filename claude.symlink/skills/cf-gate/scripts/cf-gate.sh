@@ -7,7 +7,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${SCRIPT_DIR}/../.env"
 
-if [[ -f "$ENV_FILE" ]]; then
+# .env holds op:// references: re-exec under `op run` so 1Password injects
+# the real values (non-secret lines are injected too, so skip sourcing then).
+if [[ -z "${CF_GATE_OP_WRAPPED:-}" && -f "$ENV_FILE" ]] && grep -q 'op://' "$ENV_FILE"; then
+  export CF_GATE_OP_WRAPPED=1
+  exec op run --env-file="$ENV_FILE" -- bash "${BASH_SOURCE[0]}" "$@"
+fi
+
+if [[ -z "${CF_GATE_OP_WRAPPED:-}" && -f "$ENV_FILE" ]]; then
   set -a
   # shellcheck source=/dev/null
   source "$ENV_FILE"

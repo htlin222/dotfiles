@@ -165,16 +165,22 @@
 	dshow = -c diff.external=difft show --ext-diff
 	dlog = -c diff.external=difft log -p --ext-diff
   backto = "!f() { git rev-list --reverse \"$1\"..HEAD | while read sha; do git revert --no-commit \"$sha\" || exit 1; done && git commit -m \"Revert back to $1\"; }; f"
-[credential "https://github.com"]
-	helper = 
-	helper = !gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !gh auth git-credential
 [credential]
-	helper = store
+	helper = osxkeychain
 
 # Machine-local overrides (not tracked): identity, signing, paths.
 # Last include wins, so anything here beats the settings above.
 [include]
 	path = ~/.gitconfig.local
+[http "https://github.com/"]
+	proxy = socks5h://127.0.0.1:40000
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+[url "git@gist.github.com:"]
+	insteadOf = https://gist.github.com/
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential

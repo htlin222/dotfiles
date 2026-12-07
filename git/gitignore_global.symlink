@@ -73,3 +73,5 @@ _freeze/
 # NOTE: Quarto's rendered HTML already lives under _site/ and _book/ (ignored
 # above). A blanket `*.html` here silently dropped hand-written source HTML in
 # every repo (extension popups, demo pages, etc.), so it was removed.
+
+**/.claude/settings.local.json

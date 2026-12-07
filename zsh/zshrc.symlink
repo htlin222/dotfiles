@@ -78,6 +78,7 @@ if [[ "$TERM_PROGRAM" == "WarpTerminal" && -z "$WARP_FULL_ZSHRC" ]]; then
   source "$DOTFILES/zsh/modules/fn_notes.zsh"
   source "$DOTFILES/zsh/modules/fn_media.zsh"
   source "$DOTFILES/zsh/modules/fn_secrets.zsh"
+  [[ -f "$DOTFILES/zsh/modules/op-cli.zsh" ]] && source "$DOTFILES/zsh/modules/op-cli.zsh"
   source "$DOTFILES/zsh/modules/fn_cookbook.zsh"
   [[ -n "$IS_MAC" ]] && source "$DOTFILES/zsh/modules/fn_macos.zsh"
   [[ -f "$HOME/.uvv" ]] && source "$HOME/.uvv"
@@ -90,11 +91,10 @@ if [[ "$TERM_PROGRAM" == "WarpTerminal" && -z "$WARP_FULL_ZSHRC" ]]; then
   export BUN_INSTALL="$HOME/.bun"
   export PATH="$BUN_INSTALL/bin:$PATH"
 
-  # --- Proxy + dotfiles secrets ---
+  # --- Proxy ---
+  # (secrets are NOT exported into every shell: go-tools reads NTFY_TOPIC etc.
+  #  from macOS Keychain service "claude-go-tools"; projects use `op run`)
   [[ -f "$HOME/.HTTPCONFIG" ]] && source "$HOME/.HTTPCONFIG"
-  if [[ -f "$DOTFILES/.env" ]]; then
-    set -a; source "$DOTFILES/.env"; set +a
-  fi
 
   # --- Python venv auto-activate ---
   [[ -f ".venv/bin/activate" ]] && source .venv/bin/activate
@@ -374,6 +374,8 @@ export ENABLE_LSP_TOOLS=1
 
 # 1Password CLI plugins
 [[ -f "$HOME/.config/op/plugins.sh" ]] && source "$HOME/.config/op/plugins.sh"
+# SSH 進來且用戶端用 SendEnv 帶了 GH_TOKEN → 不走本機 op（遠端按不到 Touch ID）
+[[ -n "$SSH_CONNECTION" && -n "$GH_TOKEN" ]] && unalias gh 2>/dev/null
 
 # Cursor style: solid block
 echo -ne '\e[2 q'  # Set default cursor to solid block
@@ -402,6 +404,7 @@ source "$DOTFILES/zsh/modules/fn_dev.zsh"
 source "$DOTFILES/zsh/modules/fn_notes.zsh"
 source "$DOTFILES/zsh/modules/fn_media.zsh"
 source "$DOTFILES/zsh/modules/fn_secrets.zsh"
+[[ -f "$DOTFILES/zsh/modules/op-cli.zsh" ]] && source "$DOTFILES/zsh/modules/op-cli.zsh"
 source "$DOTFILES/zsh/modules/fn_cookbook.zsh"
 [[ -n "$IS_MAC" ]] && source "$DOTFILES/zsh/modules/fn_macos.zsh"
 
@@ -624,11 +627,7 @@ export PATH=/usr/local/go/bin:$PATH
 # HTTP Proxy (sourced from separate config file for security)
 [[ -f "$HOME/.HTTPCONFIG" ]] && source "$HOME/.HTTPCONFIG"
 
-# Dotfiles .env (secrets not committed to git)
-# set -a/+a exports everything the file defines; survives quotes/spaces unlike xargs
-if [[ -f "$DOTFILES/.env" ]]; then
-  set -a; source "$DOTFILES/.env"; set +a
-fi
+# (Dotfiles .env no longer sourced: secrets live in 1Password / Keychain)
 
 # bun completions ($HOME, not /home/...: stat'ing /home on macOS triggers autofs, ~23ms)
 [[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
@@ -710,3 +709,9 @@ export PATH=/Users/htlin/.kilo/bin:$PATH
 
 # Added by Antigravity IDE
 export PATH="/Users/htlin/.antigravity-ide/antigravity-ide/bin:$PATH"
+
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -C
+# <<< grok installer <<<

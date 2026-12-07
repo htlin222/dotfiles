@@ -4,9 +4,12 @@
 package dotenv
 
 import (
+	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // File returns the path to the git-ignored .env next to the go-tools
@@ -19,17 +22,43 @@ func File() string {
 	return filepath.Join(home, ".claude", "go-tools", ".env")
 }
 
-// Get returns the value for key from the process environment, or from
-// the go-tools .env file. Empty string when unavailable.
+// KeychainService is the macOS Keychain service name holding go-tools
+// secrets (one generic-password item per key, account = key name).
+const KeychainService = "claude-go-tools"
+
+// keychainLookup is a var so tests can stub it.
+var keychainLookup = func(key string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "/usr/bin/security", "find-generic-password",
+		"-s", KeychainService, "-a", key, "-w").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// Get returns the value for key from, in order: the process environment,
+// the macOS Keychain (service KeychainService), or the go-tools .env file.
+// Empty string when unavailable.
 func Get(key string) string {
-	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" && !strings.HasPrefix(v, "op://") {
+		return v
+	}
+	if v := keychainLookup(key); v != "" {
 		return v
 	}
 	data, err := os.ReadFile(File())
 	if err != nil {
 		return ""
 	}
-	return Parse(string(data), key)
+	v := Parse(string(data), key)
+	// An unresolved 1Password reference (op://...) is only usable when the
+	// process was launched via `op run`; never send it as a credential.
+	if strings.HasPrefix(v, "op://") {
+		return ""
+	}
+	return v
 }
 
 // Parse extracts the value for key from dotenv-style content.

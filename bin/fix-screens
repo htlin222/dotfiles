@@ -1,6 +1,6 @@
 #!/bin/bash
 # fix-screens — 確保外接螢幕維持正確的解析度 / 旋轉 / 排列。
-# 由 LaunchAgent com.htlin.fix-screens 在登入時與 windowserver displays plist 變動時呼叫。
+# 由 LaunchAgent com.htlin.fix-screens 只在登入時呼叫一次；之後可在系統設定自由調整。
 # 只在狀態不符時才套用（idempotent），用 EDID serial id 辨識螢幕（系統更新後 UUID 會變，serial 不會）。
 set -u
 

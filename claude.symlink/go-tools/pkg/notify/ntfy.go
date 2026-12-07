@@ -1,8 +1,8 @@
 // Package notify plays a local notification sound and optionally pushes
 // the message to a remote ntfy topic for phone delivery.
 //
-// Remote ntfy path: `ntfy publish` to the topic in $NTFY_TOPIC. Only
-// runs when that env var is set, so a private topic value never lives
+// Remote ntfy path: `ntfy publish` to the NTFY_TOPIC topic (env var or
+// Keychain, see pkg/dotenv). Only runs when a topic is found, so a private topic value never lives
 // in the source tree. Failures are silent and fire-and-forget.
 package notify
 
@@ -12,11 +12,14 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/htlin/claude-tools/pkg/dotenv"
 	"github.com/htlin/claude-tools/pkg/elevenlabs"
 )
 
+// topic resolves NTFY_TOPIC via pkg/dotenv: env var, then macOS Keychain
+// (service claude-go-tools), then the go-tools .env.
 func topic() string {
-	return os.Getenv("NTFY_TOPIC")
+	return dotenv.Get("NTFY_TOPIC")
 }
 
 // ntfyCmd builds an ntfy command with NTFY_TOPIC stripped from the child

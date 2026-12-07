@@ -1,0 +1,712 @@
+zmodload zsh/zprof
+
+#############################
+### General configuration ###
+#############################
+
+setopt no_beep
+setopt interactive_comments
+setopt prompt_subst
+setopt auto_cd
+setopt auto_pushd
+setopt pushd_ignore_dups
+setopt pushd_minus
+setopt pushd_silent
+setopt append_history
+setopt inc_append_history
+setopt extended_history
+setopt hist_expire_dups_first
+setopt hist_ignore_all_dups
+setopt hist_ignore_dups
+setopt hist_ignore_space
+setopt share_history
+unsetopt hup
+setopt long_list_jobs
+setopt notify
+unsetopt nomatch
+unset CLAUDECODE
+
+# Ensure DOTFILES is set even in non-login shells
+export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
+
+# Deduplicate PATH/fpath automatically (installers love appending ~/.local/bin)
+typeset -U path PATH fpath FPATH
+
+##############################
+### Warp Minimal Mode      ###
+##############################
+# Warp owns prompt, completion, history search, suggestions, syntax highlight.
+# Skip our heavy prompt/plugin/widget stack — keep only aliases, functions,
+# PATHs, exports, and on-demand integrations.
+# Toggle off by exporting WARP_FULL_ZSHRC=1 before launching Warp.
+#
+#
+#
+# Kiro CLI pre block. Keep at the top of this file.
+# Pairs with the post block + Kiro IDE integration at the END of this file.
+[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh"
+
+if [[ "$TERM_PROGRAM" == "WarpTerminal" && -z "$WARP_FULL_ZSHRC" ]]; then
+  # --- Claude Code env ---
+  export CLAUDE_CODE_ENABLE_TASKS=true
+  export CLAUDE_CODE_NO_FLICKER=1
+  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+  export CLAUDE_AUTO_BACKGROUND_TASKS=1
+  export CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true
+  export CLAUDE_CODE_WORKFLOWS=1
+  export DISABLE_GROWTHBOOK=1
+  export ENABLE_LSP_TOOLS=1
+
+  # --- SSH agent --- (local sessions only; SSH brings its own via -A, or none)
+  if [[ -z "$SSH_AUTH_SOCK" && -z "$SSH_CONNECTION" ]]; then
+    eval "$(ssh-agent -s)" > /dev/null
+  fi
+  [[ -z "$SSH_CONNECTION" && -f ~/.ssh/id_ed25519_gitlab_kfsyscc ]] && { ssh-add -q ~/.ssh/id_ed25519_gitlab_kfsyscc 2>/dev/null &| }
+
+  # --- 1Password CLI plugins ---
+  [[ -f "$HOME/.config/op/plugins.sh" ]] && source "$HOME/.config/op/plugins.sh"
+
+  # --- Aliases + function modules ---
+  source "$DOTFILES/zsh/modules/alias.zsh"
+  source "$DOTFILES/zsh/modules/fzf.zsh"
+  source "$DOTFILES/zsh/modules/note_related.zsh"
+  source "$DOTFILES/zsh/modules/fn_navigation.zsh"
+  source "$DOTFILES/zsh/modules/fn_git.zsh"
+  source "$DOTFILES/zsh/modules/fn_fzf.zsh"
+  source "$DOTFILES/zsh/modules/fn_utils.zsh"
+  source "$DOTFILES/zsh/modules/fn_dev.zsh"
+  source "$DOTFILES/zsh/modules/fn_notes.zsh"
+  source "$DOTFILES/zsh/modules/fn_media.zsh"
+  source "$DOTFILES/zsh/modules/fn_secrets.zsh"
+  source "$DOTFILES/zsh/modules/fn_cookbook.zsh"
+  [[ -n "$IS_MAC" ]] && source "$DOTFILES/zsh/modules/fn_macos.zsh"
+  [[ -f "$HOME/.uvv" ]] && source "$HOME/.uvv"
+
+  # --- PATH ---
+  export PATH=~/.npm-global/bin:$PATH
+  export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+  export PATH="$HOME/.local/bin:$PATH"
+  export PATH=/usr/local/go/bin:$PATH
+  export BUN_INSTALL="$HOME/.bun"
+  export PATH="$BUN_INSTALL/bin:$PATH"
+
+  # --- Proxy + dotfiles secrets ---
+  [[ -f "$HOME/.HTTPCONFIG" ]] && source "$HOME/.HTTPCONFIG"
+  if [[ -f "$DOTFILES/.env" ]]; then
+    set -a; source "$DOTFILES/.env"; set +a
+  fi
+
+  # --- Python venv auto-activate ---
+  [[ -f ".venv/bin/activate" ]] && source .venv/bin/activate
+
+  # --- Misc ---
+  export RUST_LOG=himalaya=error
+  alias gsync='mbsync gmail gmail-work && notmuch new'
+
+  # Skip everything below: p10k, oh-my-zsh, compinit, plugin lazy-load
+  # (zle-line-init / precmd hooks), bindkey -s, atuin/zoxide/forgit widgets,
+  # FZF shell integration, fast-syntax-highlighting, zsh-autosuggestions,
+  # zsh-vi-mode, fzf-tab, cursor escape — all of which conflict with Warp.
+  return
+fi
+
+# Initialize Powerlevel10k instant prompt for faster startup
+# Disable in mosh to prevent exit hang (p10k worker issue)
+if [[ -z "$MOSH_CONNECTION" ]] && [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# Cache directory setup
+ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-$HOME/.cache/zsh}"
+mkdir -p "$ZSH_CACHE_DIR"
+ZSH_COMPDUMP="$ZSH_CACHE_DIR/.zcompdump-$SHORT_HOST-$ZSH_VERSION"
+
+# Skip global compinit - we'll handle it ourselves
+skip_global_compinit=1
+zstyle ':completion:*' rehash true
+zstyle ':completion:*' menu select
+zstyle ':completion:*:default' list-colors ''
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' completer _complete _approximate
+zstyle ':completion:*:approximate:*' max-errors 1 numeric
+zstyle -e ':completion:*:approximate:*' max-errors 'reply=($((($#PREFIX+$#SUFFIX)/3))numeric)'
+zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-]#)*=01;34=0=01'
+
+##############################
+### FAST compinit settings ###
+##############################
+
+# Fast compinit - oh-my-zsh runs `compinit -C -d $ZSH_COMPDUMP` for us
+# (ZSH_DISABLE_COMPFIX=true skips compaudit); only run it ourselves if OMZ is absent
+autoload -Uz compinit
+[[ -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]] || compinit -C -d "${ZSH_COMPDUMP}"
+
+# Background: rebuild if older than 1 day, then compile
+{
+  setopt localoptions extendedglob
+  local dump="${ZSH_COMPDUMP}"
+  # Self-contained, fully backgrounded (&!) — logins never pay it, no cron needed.
+  # Rebuild only if the dump is missing or >7d old (fpath rarely changes); -i skips
+  # the compaudit insecure-directory prompt so a backgrounded rebuild never hangs
+  # waiting on the SSH TTY. The foreground compinit -C (above / OMZ) trusts the
+  # cached dump for fast startup; this just self-heals it.
+  if [[ ! -s "$dump" || -n $(find "$dump" -mtime +7 2>/dev/null) ]]; then
+    compinit -i -d "$dump"
+  fi
+  # Compile if needed
+  if [[ -s "$dump" && (! -s "$dump.zwc" || "$dump" -nt "$dump.zwc") ]]; then
+    zcompile "$dump"
+  fi
+} &!
+
+##############################
+### Oh-My-Zsh and Plugins ###
+##############################
+
+# Basic zsh settings
+setopt no_nomatch
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Oh-My-Zsh configuration
+export ZSH="$HOME/.oh-my-zsh"
+ulimit -n 4096
+DISABLE_AUTO_UPDATE="true"
+DISABLE_MAGIC_FUNCTIONS="true"
+ZSH_DISABLE_COMPFIX="true"  # Skip compaudit (saves ~20% startup time)
+ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=30'
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+ZSH_AUTOSUGGEST_USE_ASYNC=1
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+
+# Claude Code
+#
+export CLAUDE_CODE_ENABLE_TASKS=true
+# export DISABLE_COST_WARNINGS=1
+# Linux (SSH 進來的遠端) tmux 在 alt-screen 下滾輪會被吞，所以只在 macOS 開 NO_FLICKER
+if [[ -z "$IS_LINUX" ]]; then
+  export CLAUDE_CODE_NO_FLICKER=1
+fi
+CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+CLAUDE_AUTO_BACKGROUND_TASKS=1
+CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true
+
+# you-should-use settings
+export YSU_MESSAGE_POSITION="after"
+export YSU_MODE=ALL
+
+# zsh-auto-notify settings
+export AUTO_NOTIFY_THRESHOLD=10  # seconds
+export AUTO_NOTIFY_IGNORE=(vim nvim less man watch tmux ssh top htop)
+
+# Plugin loading - reduced eager loading for faster startup
+EAGER_PLUGINS=(
+  git
+  zsh-lazyload
+  fast-syntax-highlighting
+)
+
+PROMPT_PLUGINS=(
+  zsh-autosuggestions
+)
+
+KEYPRESS_PLUGINS=(
+  zsh-vi-mode
+  fzf-tab
+  zsh-autopair
+)
+
+DEFERRED_PLUGINS=(
+  colored-man-pages
+  copyfile
+  gitignore
+  jsontools
+  man
+  sudo
+  web-search
+  pnpm
+  wd
+  # you-should-use    # Reminds you of existing aliases
+  zsh-auto-notify     # Desktop notifications for long commands
+)
+
+# Set plugins for oh-my-zsh - minimal initial load
+plugins=("${EAGER_PLUGINS[@]}")
+
+ZSH_WEB_SEARCH_ENGINES=(
+  anna "https://tw.annas-archive.org/search?index=&ext=epub&sort=newest&q="
+  pubmed "https://pubmed-ncbi-nlm-nih-gov.autorpa.kfsyscc.org/?sort=date&term="
+  cco "https://clinicaloptions.com/CE-CME?specialities=hematology,oncology&contenttypes=pdf,slideset,slideset-download,text-module&searchtext="
+  scihub "https://sci-hub.tw/"
+  search-uptodate "https://www-uptodate-com.autorpa.kfsyscc.org/contents/search?search="
+  zlib "https://zh.singlelogin.re/s/"
+  google-pdf "https://www.google.com/search?q=filetype%3Apdf+"
+)
+
+# Stop oh-my-zsh's termsupport from hijacking the tab title: its preexec hook
+# sets the title to the running command and its precmd to $PWD, clobbering the
+# hostname title we set below in _set_term_title. Ghostty's `no-title` only
+# silences Ghostty's own integration, not OMZ's. Must be set before OMZ loads.
+DISABLE_AUTO_TITLE=true
+
+# Load oh-my-zsh
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  echo "Warning: oh-my-zsh not found at $ZSH" >&2
+fi
+
+##############################
+### carapace completions   ###
+##############################
+# Rich per-tool completions (flags + descriptions + dynamic args) for ~600
+# CLIs via per-command compdef; commands carapace doesn't know fall through to
+# native zsh completion automatically (no bridge needed). Rendered via fzf-tab.
+# Must come after compinit (run by oh-my-zsh above) — compdef doesn't exist
+# before that.
+# NB: deliberately NO CARAPACE_BRIDGES — bridging re-runs zsh/bash/fish
+# completers for commands carapace already owns, duplicating results (e.g. git
+# 177 -> 286 and a "show all possibilities?" prompt).
+if command -v carapace >/dev/null 2>&1; then
+  zstyle ':completion:*' format $'\e[2;37m%d\e[m'        # dim description headers
+  zstyle ':completion:*:descriptions' format '[%d]'      # keep group desc for fzf-tab
+  source <(carapace _carapace)
+fi
+
+##############################
+### Plugin Lazy Loading    ###
+##############################
+
+# Function to find plugin paths with error handling
+_find_plugin_path() {
+  local plugin=$1
+  [[ -z "$plugin" || -z "$ZSH" ]] && return 1
+
+  local plugin_paths=(
+    "$ZSH/custom/plugins/$plugin/$plugin.plugin.zsh"
+    "$ZSH/custom/plugins/$plugin/${plugin}.zsh"
+    "$ZSH/custom/plugins/$plugin/${plugin#zsh-}.plugin.zsh"  # zsh-auto-notify → auto-notify.plugin.zsh
+    "$ZSH/plugins/$plugin/$plugin.plugin.zsh"
+  )
+
+  for path in "${plugin_paths[@]}"; do
+    if [[ -f "$path" && -r "$path" ]]; then
+      echo "$path"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Prompt-based loading with error handling
+_load_prompt_plugins() {
+  _load_prompt_plugins() { :; }
+  for plugin in "${PROMPT_PLUGINS[@]}"; do
+    local plugin_path=$(_find_plugin_path "$plugin")
+    if [[ -n "$plugin_path" ]]; then
+      source "$plugin_path" 2>/dev/null || echo "Warning: Failed to load prompt plugin: $plugin" >&2
+    fi
+  done
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _load_prompt_plugins
+
+# Keypress-based loading with error handling
+_load_keypress_plugins() {
+  zle -D zle-line-init 2>/dev/null
+  for plugin in "${KEYPRESS_PLUGINS[@]}"; do
+    local plugin_path=$(_find_plugin_path "$plugin")
+    if [[ -n "$plugin_path" ]]; then
+      source "$plugin_path" 2>/dev/null || echo "Warning: Failed to load keypress plugin: $plugin" >&2
+    fi
+  done
+}
+zle -N zle-line-init _load_keypress_plugins
+
+# Deferred plugin loading - loads once after first command
+_load_deferred_plugins() {
+  # Self-destruct: only run once
+  _load_deferred_plugins() { :; }
+
+  # Load plugins synchronously (runs after first prompt displayed)
+  for plugin in "${DEFERRED_PLUGINS[@]}"; do
+    local plugin_path=$(_find_plugin_path "$plugin")
+    if [[ -n "$plugin_path" ]]; then
+      source "$plugin_path" 2>/dev/null
+    fi
+  done
+
+  # Reclaim `pi` for the pi-coding-agent binary. The pnpm plugin (deferred,
+  # sourced just above) sets `alias pi='pnpm init'`, which shadows the binary.
+  # Drop it here, after the plugin loads; `pnpm init` stays reachable as `pini`.
+  unalias pi 2>/dev/null && alias pini='pnpm init'
+}
+add-zsh-hook precmd _load_deferred_plugins
+
+# Terminal/tab title = short hostname (overrides Ghostty's pwd-based title).
+# $HOST is zsh-builtin; %m in print -P gives the short hostname.
+_set_term_title() { print -Pn '\e]0;%m\a'; }
+add-zsh-hook precmd _set_term_title
+
+##############################
+### Extra Configs          ###
+##############################
+
+# SSH Agent for GitLab — local sessions only. Forwarding-less SSH logins used to
+# spawn an orphan agent per login (leak); SSH should bring its own agent via -A.
+if [[ -z "$SSH_AUTH_SOCK" && -z "$SSH_CONNECTION" ]]; then
+  eval "$(ssh-agent -s)" > /dev/null
+fi
+# Background: key add talks to the agent socket (~11ms); nothing needs it at prompt time.
+# Local only: under SSH a forwarded passphrase-protected key could flash a pinentry.
+[[ -z "$SSH_CONNECTION" && -f ~/.ssh/id_ed25519_gitlab_kfsyscc ]] && { ssh-add -q ~/.ssh/id_ed25519_gitlab_kfsyscc 2>/dev/null &| }
+
+# GPG_TTY: pinentry-curses needs to know the real terminal, else it hangs/guesses
+# (critical over SSH). Point the running agent at this tty too, for `loadkeys`.
+if [[ -t 1 ]]; then
+  export GPG_TTY=$(tty)
+  command -v gpg-connect-agent >/dev/null 2>&1 && { gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1 &| }
+fi
+
+export ENABLE_LSP_TOOLS=1
+
+
+# 1Password CLI plugins
+[[ -f "$HOME/.config/op/plugins.sh" ]] && source "$HOME/.config/op/plugins.sh"
+
+# Cursor style: solid block
+echo -ne '\e[2 q'  # Set default cursor to solid block
+
+# zsh-vi-mode cursor configuration (solid cursors)
+ZVM_CURSOR_STYLE_ENABLED=true
+ZVM_INSERT_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+ZVM_NORMAL_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+ZVM_OPPEND_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+
+# Key bindings
+bindkey -s '^o' 'ya\n'
+bindkey -s '^n' 'tmux new-window\n'
+
+# Source modules
+source "$DOTFILES/zsh/modules/alias.zsh"
+source "$DOTFILES/zsh/modules/fzf.zsh"
+source "$DOTFILES/zsh/modules/note_related.zsh"
+
+# Source function modules (split from functions.zsh)
+source "$DOTFILES/zsh/modules/fn_navigation.zsh"
+source "$DOTFILES/zsh/modules/fn_git.zsh"
+source "$DOTFILES/zsh/modules/fn_fzf.zsh"
+source "$DOTFILES/zsh/modules/fn_utils.zsh"
+source "$DOTFILES/zsh/modules/fn_dev.zsh"
+source "$DOTFILES/zsh/modules/fn_notes.zsh"
+source "$DOTFILES/zsh/modules/fn_media.zsh"
+source "$DOTFILES/zsh/modules/fn_secrets.zsh"
+source "$DOTFILES/zsh/modules/fn_cookbook.zsh"
+[[ -n "$IS_MAC" ]] && source "$DOTFILES/zsh/modules/fn_macos.zsh"
+
+[[ -f "$HOME/.uvv" ]] && source "$HOME/.uvv"
+
+# Lazy load external tools
+# Lazy load fnm (Node version manager)
+_load_fnm() {
+  if [[ -n "$IS_MAC" ]]; then
+    local fnm_path="$HOME/Library/Application Support/fnm"
+  else
+    local fnm_path="$HOME/.local/share/fnm"
+  fi
+  if [[ -d "$fnm_path" ]]; then
+    export PATH="$fnm_path:$PATH"
+    eval "$(fnm env)"
+  fi
+}
+
+# Lazy load broot
+_load_broot() {
+  [[ -f "$HOME/.config/broot/launcher/bash/br" ]] && source "$HOME/.config/broot/launcher/bash/br"
+}
+# lazyload fnm node npm -- _load_fnm
+# lazyload br -- _load_broot
+
+# Paths - cached checks for better performance
+_cached_path_check() {
+  local cache_file="$ZSH_CACHE_DIR/.path_cache"
+  if [[ ! -f "$cache_file" || "$cache_file" -ot ~/.zshrc ]]; then
+    {
+      [[ -d "$HOME/.codeium/windsurf/bin" ]] && echo "CODEIUM_EXISTS=1"
+      [[ -d "$HOME/.cache/lm-studio/bin" ]] && echo "LMSTUDIO_EXISTS=1"
+      # pnpm path differs by OS
+      if [[ -n "$IS_MAC" ]]; then
+        [[ -d "$HOME/Library/pnpm" ]] && echo "PNPM_EXISTS=1"
+      else
+        [[ -d "$HOME/.local/share/pnpm" ]] && echo "PNPM_EXISTS=1"
+      fi
+    } > "$cache_file"
+  fi
+  source "$cache_file"
+}
+_cached_path_check
+
+# Add paths only if they exist
+[[ "$CODEIUM_EXISTS" == "1" ]] && export PATH="$HOME/.codeium/windsurf/bin:$PATH"
+[[ "$LMSTUDIO_EXISTS" == "1" ]] && export PATH="$PATH:$HOME/.cache/lm-studio/bin"
+if [[ "$PNPM_EXISTS" == "1" ]]; then
+  if [[ -n "$IS_MAC" ]]; then
+    export PNPM_HOME="$HOME/Library/pnpm"
+  else
+    export PNPM_HOME="$HOME/.local/share/pnpm"
+  fi
+  case ":$PATH:" in
+    *":$PNPM_HOME:"*) ;;
+    *) export PATH="$PNPM_HOME:$PATH" ;;
+  esac
+fi
+
+# Deferred initialization for heavy tools
+_deferred_init() {
+  # Forgit (deferred)
+  if command -v brew >/dev/null 2>&1; then
+    local forgit_path="$(brew --prefix)/share/forgit"
+    export PATH="$PATH:$forgit_path"
+    [[ -f "$HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh" ]] && source "$HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh"
+  fi
+
+}
+
+
+# Schedule deferred initialization (silent background)
+(sleep 0.1 && _deferred_init) &!
+
+# Python venv
+if [ -f ".venv/bin/activate" ]; then
+  source .venv/bin/activate
+  # Notification (OS-specific)
+  if [[ -n "$IS_MAC" ]]; then
+    if command -v screen &>/dev/null; then
+      screen -dm bash -c 'osascript -e "display notification \"uv .venv is activated ✨\" with title \"Python Venv\"" >/dev/null 2>&1'
+    else
+      osascript -e "display notification \"uv .venv is activated ✨\" with title \"Python Venv\"" >/dev/null 2>&1 &
+    fi
+  elif command -v notify-send &>/dev/null; then
+    notify-send "Python Venv" "uv .venv is activated ✨" 2>/dev/null &!
+  fi
+fi
+
+# Load Tmux Layout
+if [ -n "$TMUX" ] && [ -f ./tmux.layout.conf ]; then
+  panes=$(tmux list-panes | wc -l)
+  if [ "$panes" -eq 1 ]; then
+    tmux source-file ./tmux.layout.conf
+  fi
+fi
+
+# Debug Zprof
+if [ -n "${ZSH_DEBUGRC+1}" ]; then
+  zprof
+fi
+
+# Lazy load zoxide (saves ~50ms)
+_init_zoxide() {
+  unfunction _init_zoxide z zi 2>/dev/null
+  if command -v zoxide >/dev/null 2>&1; then
+    if zoxide init zsh >/dev/null 2>&1; then
+      eval "$(zoxide init zsh)"
+    elif zoxide init --shell zsh >/dev/null 2>&1; then
+      eval "$(zoxide init --shell zsh)"
+    fi
+  fi
+}
+# Dispatch to __zoxide_z, not to `z`: zoxide's init defines `z` as an *alias*,
+# and aliases aren't expanded inside an already-parsed function body — so
+# re-calling `z` here made the first invocation of every shell die with
+# "command not found: z". Fall back to cd when zoxide isn't installed.
+z() {
+  _init_zoxide
+  if (( $+functions[__zoxide_z] )); then
+    __zoxide_z "$@"
+  else
+    builtin cd "$@"
+  fi
+}
+zi() {
+  _init_zoxide
+  (( $+functions[__zoxide_zi] )) && __zoxide_zi "$@"
+}
+
+# Lazy load atuin - triggers on Up arrow or Ctrl+R
+_atuin_loaded=0
+_init_atuin_and_up() {
+  if (( ! _atuin_loaded )); then
+    _atuin_loaded=1
+    if [[ -f "$HOME/.atuin/bin/env" ]]; then
+      . "$HOME/.atuin/bin/env"
+      if atuin init zsh >/dev/null 2>&1; then
+        eval "$(atuin init zsh)"
+      elif atuin init --shell zsh >/dev/null 2>&1; then
+        eval "$(atuin init --shell zsh)"
+      fi
+    fi
+  fi
+  # Call the real up-line-or-history or atuin widget
+  if (( $+functions[_atuin_up_search_widget] )); then
+    _atuin_up_search_widget
+  else
+    zle up-line-or-history
+  fi
+}
+zle -N _init_atuin_and_up
+
+_init_atuin_and_search() {
+  if (( ! _atuin_loaded )); then
+    _atuin_loaded=1
+    if [[ -f "$HOME/.atuin/bin/env" ]]; then
+      . "$HOME/.atuin/bin/env"
+      if atuin init zsh >/dev/null 2>&1; then
+        eval "$(atuin init zsh)"
+      elif atuin init --shell zsh >/dev/null 2>&1; then
+        eval "$(atuin init --shell zsh)"
+      fi
+    fi
+  fi
+  if (( $+functions[_atuin_search_widget] )); then
+    _atuin_search_widget
+  else
+    zle history-incremental-search-backward
+  fi
+}
+zle -N _init_atuin_and_search
+
+# Bind Up arrow and Ctrl+R to lazy-load atuin
+bindkey '^[[A' _init_atuin_and_up      # Up arrow
+bindkey '^[OA' _init_atuin_and_up      # Up arrow (alternate)
+bindkey '^r' _init_atuin_and_search    # Ctrl+R
+bindkey -M vicmd 'k' _init_atuin_and_up # Vi mode: k for up
+
+# Lazy load direnv - triggers on cd
+_direnv_loaded=0
+_init_direnv() {
+  if (( ! _direnv_loaded )); then
+    _direnv_loaded=1
+    if command -v direnv &>/dev/null; then
+      if direnv hook zsh >/dev/null 2>&1; then
+        eval "$(direnv hook zsh)"
+      fi
+    fi
+  fi
+}
+add-zsh-hook chpwd _init_direnv
+# Also init if .envrc exists in current dir
+[[ -f .envrc ]] && _init_direnv
+
+export PATH=~/.npm-global/bin:$PATH
+
+# Added by Antigravity
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+
+# Background compile modules for faster future loads
+{
+  for f in "$DOTFILES/zsh/modules"/*.zsh; do
+    if [[ -f "$f" && (! -f "$f.zwc" || "$f" -nt "$f.zwc") ]]; then
+      zcompile "$f"
+    fi
+  done
+} &!
+
+export RUST_LOG=himalaya=error
+
+
+# Gmail sync alias (run to fetch new emails)
+alias gsync='mbsync gmail gmail-work && notmuch new'
+
+export PATH="$HOME/.local/bin:$PATH"
+export PATH=/usr/local/go/bin:$PATH
+
+# HTTP Proxy (sourced from separate config file for security)
+[[ -f "$HOME/.HTTPCONFIG" ]] && source "$HOME/.HTTPCONFIG"
+
+# Dotfiles .env (secrets not committed to git)
+# set -a/+a exports everything the file defines; survives quotes/spaces unlike xargs
+if [[ -f "$DOTFILES/.env" ]]; then
+  set -a; source "$DOTFILES/.env"; set +a
+fi
+
+# bun completions ($HOME, not /home/...: stat'ing /home on macOS triggers autofs, ~23ms)
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# Fix mosh + p10k exit garbage (^C^C^C, )###, prediction artifacts)
+# Root cause: p10k async workers + mosh prediction race during PTY teardown
+zshexit() {
+  # 1. Reset terminal: disable bracketed-paste, show cursor, reset attrs, sane mode
+  #    Prevents mosh client from echoing literal ^C and prompt fragments
+  printf '\e[?2004l\e[?25h\e[0m\e[?1l\e>' 2>/dev/null
+  command stty sane 2>/dev/null
+
+  # 2. Disown all background jobs so they don't emit signals/output back to the PTY
+  disown -a 2>/dev/null
+
+  # 3. Graceful kill of direct children (p10k workers, gitstatusd, etc.)
+  pkill -TERM -P $$ 2>/dev/null
+  pkill -TERM -f "p10k.worker.*$$" 2>/dev/null
+  pkill -TERM -f "gitstatusd.*-s.*$$" 2>/dev/null
+
+  # 4. Force-kill stragglers in background so exit doesn't block
+  ( sleep 0.15; pkill -KILL -P $$ 2>/dev/null; pkill -KILL -f "p10k.worker.*$$" 2>/dev/null ) &!
+
+  # 5. If parent is mosh-server (i.e. not nested in tmux/screen), kill it
+  #    directly to skip mosh's UDP state-sync teardown that causes exit hangs.
+  if [[ $(ps -o comm= -p $PPID 2>/dev/null) == mosh-server ]]; then
+    kill -TERM $PPID 2>/dev/null
+  fi
+}
+
+# Lazy wt: init shell integration on first use instead of forking at startup
+if command -v wt >/dev/null 2>&1; then
+  wt() {
+    unfunction wt 2>/dev/null
+    eval "$(command wt config shell init zsh)"
+    wt "$@"
+  }
+fi
+
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/htlin/.local/bin:$PATH"
+
+# kimi-code
+export PATH="/Users/htlin/.kimi-code/bin:$PATH"
+
+##############################
+### Kiro integrations (end) ##
+##############################
+# Two SEPARATE Kiro products, both anchored to the end of the file:
+#   • kiro IDE (VS Code fork): integrated-terminal shell integration; only fires
+#     inside the Kiro terminal ($TERM_PROGRAM == "kiro").
+#   • kiro-cli post block: pairs with the pre block at the TOP of this file (~L45).
+#     pre/post emit DIFFERENT code and must stay split — `init post` wraps the ZLE
+#     widgets/keybindings defined above, so it has to run dead last.
+if [[ "$TERM_PROGRAM" == "kiro" ]] && command -v kiro >/dev/null 2>&1; then
+  _kiro_shell_integration="$(kiro --locate-shell-integration-path zsh 2>/dev/null)"
+  [[ -n "$_kiro_shell_integration" && -f "$_kiro_shell_integration" ]] && . "$_kiro_shell_integration"
+  unset _kiro_shell_integration
+fi
+
+# Kiro CLI post block. Keep at the bottom of this file.
+[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
+
+# bun completions
+[ -s "/Users/htlin/.bun/_bun" ] && source "/Users/htlin/.bun/_bun"
+
+# kilo
+export PATH=/Users/htlin/.kilo/bin:$PATH
+
+# Load secrets (not tracked in git)
+[ -f ~/.secrets ] && source ~/.secrets
+
+# Added by Antigravity IDE
+export PATH="/Users/htlin/.antigravity-ide/antigravity-ide/bin:$PATH"
