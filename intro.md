@@ -16,7 +16,7 @@
 ### 第二部：核心工具
 
 4. **Shell 的選擇與調教** — Bash/Zsh/Fish 的取捨與設定
-5. **終端模擬器** — Alacritty、Kitty、WezTerm 的特性比較 （為什麼我選擇 WezTerm）
+5. **終端模擬器** — Alacritty、Kitty、Ghostty、Rex 的特性比較
 6. **多工管理：tmux 深入指南** — session、window、pane、腳本化
 7. **編輯器之道：Neovim** — 從入門到 LSP 全配置
 8. **版本控制的日常** — Git CLI  以及 gh

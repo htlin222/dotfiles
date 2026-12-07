@@ -54,8 +54,6 @@ export PATH="$HOME/pyscripts:$PATH"
 export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_NO_ENV_HINTS=1
 export PATH="$HOME/Dropbox/scripts:$PATH"
-# WezTerm path (macOS only)
-[[ -n "$IS_MAC" ]] && export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
 # export TMP=$HOME/Dropbox/tmp  # 移除：避免暫存檔寫進 Dropbox 被同步；改用系統預設 /tmp
 export INBOX=$HOME/Dropbox/inbox
 # export PATH="$HOME/.pyenv/bin:$PATH"

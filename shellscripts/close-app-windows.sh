@@ -5,7 +5,7 @@
 set -e
 
 # 排除的 App（終端機）
-EXCLUDE_APPS=("Ghostty" "Terminal" "iTerm2" "kitty" "Alacritty" "WezTerm")
+EXCLUDE_APPS=("Ghostty" "Terminal" "iTerm2" "kitty" "Alacritty" "Rex")
 
 # 取得螢幕資訊和視窗資訊，輸出 JSON 格式
 get_screens_and_windows() {
@@ -32,7 +32,7 @@ for (let i = 0; i < nsScreens.count; i++) {
 }
 
 const windows = [];
-const excludeApps = ["Ghostty", "Terminal", "iTerm2", "kitty", "Alacritty", "WezTerm"];
+const excludeApps = ["Ghostty", "Terminal", "iTerm2", "kitty", "Alacritty", "Rex"];
 const procs = se.processes.whose({visible: true})();
 
 for (const proc of procs) {

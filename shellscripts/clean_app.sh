@@ -22,7 +22,7 @@ fi
 IDLE_TIME=18
 
 # 設定應用白名單 (這些應用不會被關閉)
-WHITELIST=("Finder" "wezterm-gui" "Line" "ChatGPT" "1Password")
+WHITELIST=("Finder" "Rex" "Line" "ChatGPT" "1Password")
 
 # 取得前景應用名稱
 FOREGROUND_APP=$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')

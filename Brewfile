@@ -1215,7 +1215,6 @@ cask "webex"
 # Free messaging and calling application
 cask "wechat"
 # GPU-accelerated cross-platform terminal emulator and multiplexer
-cask "wezterm"
 # Native desktop client for WhatsApp
 cask "whatsapp"
 # View output from scripts in the menu bar

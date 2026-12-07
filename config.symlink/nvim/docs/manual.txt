@@ -54,7 +54,7 @@ LSP Commands~
 Core Structure~
                                                          *manual-structure*
 • init.lua           Entry point, bootstraps lazy.nvim and loads NvChad
-• lua/init.lua       Environment detection (VSCode, WezTerm)
+• lua/init.lua       Environment detection (VSCode)
 • lua/options.lua    Neovim settings and options
 • lua/mappings.lua   Key bindings organized by functionality
 • lua/plugins/       Individual plugin specifications
@@ -67,7 +67,6 @@ Key Design Patterns~
    Adapts based on environment:
    • Regular Neovim
    • VSCode Neovim extension
-   • WezTerm terminal
 
 2. Language Server Protocol (LSP)
    • Debounced text changes (1.5s) for performance

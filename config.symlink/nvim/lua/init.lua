@@ -29,11 +29,7 @@ vim.opt.rtp:prepend(lazypath)
 -- 載入 lazy.nvim 的配置文件
 local lazy_config = require "configs.lazy"
 
--- 優化：異步檢測WezTerm，避免阻塞啟動
-local is_wezterm = os.getenv "WEZTERM_EXECUTABLE" ~= nil
-
-
--- 統一的lazy.nvim設置，移除WezTerm條件分支以簡化啟動
+-- 統一的lazy.nvim設置
 require("lazy").setup({
   {
     -- 加載 NvChad 核心插件

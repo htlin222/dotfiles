@@ -12,7 +12,7 @@ Personal macOS/Linux dotfiles. Topic-per-directory layout; anything named
 | `zsh/` | Modular zsh config, lazy plugin loading (see its CLAUDE.md) |
 | `claude.symlink/` | `~/.claude` — global CLAUDE.md/CORE/FLAGS/PERSONAS/RTK, `settings.json`, 45 skills, hooks. **Mostly gitignored; only whitelisted paths are tracked** (see `.gitignore` lines 58–67) |
 | `claude.symlink/go-tools/` | Go source for `claude-hooks` + `claude-statusline` binaries (see its CLAUDE.md) |
-| `config.symlink/` | `~/.config` — ~90 app configs (nvim, wezterm, kitty, helix, yazi, …) |
+| `config.symlink/` | `~/.config` — ~90 app configs (nvim, ghostty, kitty, helix, yazi, …) |
 | `config.symlink/nvim/` | Live Neovim config: NvChad v2.5 + lazy.nvim |
 | `neovim/` | **Legacy** NvChad-custom config (pre-2.5); kept for reference, not linked |
 | `hammerspoon.symlink/` | Hammerspoon: hyper key, vim mode, window management |
