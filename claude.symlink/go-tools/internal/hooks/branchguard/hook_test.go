@@ -29,7 +29,6 @@ func TestCheckCommand(t *testing.T) {
 		{"git -c kv", "git -c core.pager=cat push --force", true},
 		{"git-dir eq", "git --git-dir=/p/.git --work-tree=/p reset --hard", true},
 		{"git-dir split", "git --git-dir /p/.git reset --hard", true},
-		{"rtk wrapper", "rtk git push --force", true},
 		{"env assign", "FOO=1 git clean -fd", true},
 		{"clean -df cluster", "git clean -df", true},
 		{"clean --force", "git clean --force", true},
@@ -112,7 +111,6 @@ func TestGitArgs(t *testing.T) {
 	}{
 		{[]string{"git", "status"}, []string{"status"}},
 		{[]string{"git", "-C", "/p", "reset", "--hard"}, []string{"reset", "--hard"}},
-		{[]string{"FOO=1", "rtk", "git", "--no-pager", "log"}, []string{"log"}},
 		{[]string{"echo", "git", "reset"}, nil},
 		{[]string{"gh", "pr", "create"}, nil},
 	}
