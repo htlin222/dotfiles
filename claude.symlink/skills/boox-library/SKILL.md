@@ -41,7 +41,6 @@ A book's **id is its device path** (`/storage/emulated/0/Books/...`); shelf comm
 - `DELETE /api/storage/delete` removes the file but leaves a stale library entry; `rm` uses `/api/storage/batDelete`, but a stale entry can still linger until the device rescans.
 - Write calls return 200 before the index updates — wait ~1–2 s before re-listing.
 - Supported upload formats: azw/azw3/cbz/cbr/chm/djvu/doc(x)/epub/fb2/mobi/odt/pdb/pdf/prc/rtf/txt/html/ppt(x)/xls.
-- RTK's curl hook rewrites JSON into a schema summary; use the CLI (urllib) or `rtk proxy curl` for raw responses.
 
 ## Raw API (reverse-engineered from the web UI's JS)
 

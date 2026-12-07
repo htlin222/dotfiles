@@ -21,7 +21,7 @@ var (
 
 	// wrapperWords run their arguments as a command (`sudo git …`).
 	wrapperWords = map[string]bool{
-		"rtk": true, "command": true, "sudo": true, "env": true,
+		"command": true, "sudo": true, "env": true,
 		"time": true, "nohup": true,
 	}
 
