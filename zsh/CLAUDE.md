@@ -22,6 +22,8 @@ The configuration implements a sophisticated 3-tier plugin loading system:
 3. **KEYPRESS_PLUGINS**: Loaded on first keypress (zsh-vi-mode, fzf-tab, zsh-autopair)
 4. **DEFERRED_PLUGINS**: Loaded in background after shell start (colored-man-pages, copyfile, etc.)
 
+With `zsh-defer` installed (`$ZSH/custom/plugins/zsh-defer`), tiers 2–4 are queued with `zsh-defer` instead and load while zle is idle after the prompt appears (order: prompt → deferred → keypress), so neither the first prompt nor the first keystroke waits for them. Without it, the old triggers apply (first precmd / first `zle-line-init`).
+
 ### Module System
 
 Configuration is split into focused modules in `modules/`:
@@ -43,6 +45,7 @@ Configuration is split into focused modules in `modules/`:
 - `fn_media.zsh`: Media processing (yt-mp3, joinmp4, convert_mp4_to_gif)
 - `fn_macos.zsh`: macOS-only functions (unlock, unblock, ignore*dropbox*\*)
 - `fn_cookbook.zsh`: Safety/audit/perf/enrichment toolkit (new-script, confirm, dryrun, dotdoctor, brewaudit, pathaudit, zbench, bench, zmodtime, zprofile, gf, fkill, fns, workon)
+- `omz_fast_start.zsh`: `_omz_fast_begin`/`_omz_fast_end` around `source oh-my-zsh.sh` — answers OMZ's startup probes (scutil, git, uname, mkdir) from caches and lets its compinit use `-C` when no `$fpath` dir changed; removes itself afterwards
 
 ## Common Development Commands
 
@@ -130,6 +133,8 @@ The configuration includes 100+ custom functions covering:
 ## Testing and Maintenance
 
 - Use `timezsh` to benchmark shell startup performance
+- Tests: `zsh zsh/tests/omz_fast_start.test.zsh`, `zsh zsh/tests/node_options_cache.test.zsh`, `zsh zsh/tests/ssh_title.test.zsh`
+- Startup caches live in `~/.cache/zsh/` (`omz-memo/`, `node_disable_warning`, `*.fpath-checked`); all are safe to delete — they are rebuilt on the next start
 - Debug with `ZSH_DEBUGRC=1` environment variable to enable zprof
 - Plugin loading errors are handled gracefully with warning messages
 - Failed plugins don't break the shell startup process

@@ -44,8 +44,25 @@ fi
 # --disable-warning needs Node >= 20.11; older nodes (e.g. system v12) reject
 # the whole NODE_OPTIONS and every `node` call dies with exit 9. Probe first.
 export NODE_OPTIONS="--no-deprecation"
-if node --disable-warning=ExperimentalWarning -e '' 2>/dev/null; then
-  export NODE_OPTIONS="$NODE_OPTIONS --disable-warning=ExperimentalWarning"
+# The probe forks node (~40ms per login), so its answer is cached per resolved
+# node binary: a new node version is a new path (Cellar/<ver>/…), which re-probes.
+# (whence -p, not $commands: touching $commands hashes all of PATH, ~5ms)
+if _node_real="$(whence -p node)"; then
+  _node_real="${_node_real:A}"
+  _node_cache="$HOME/.cache/zsh/node_disable_warning"
+  _node_ans=""
+  [[ -f "$_node_cache" && ! "$_node_real" -nt "$_node_cache" ]] && _node_ans="$(<"$_node_cache")"
+  if [[ "${_node_ans% *}" != "$_node_real" ]]; then
+    if node --disable-warning=ExperimentalWarning -e '' 2>/dev/null; then
+      _node_ans="$_node_real 1"
+    else
+      _node_ans="$_node_real 0"
+    fi
+    [[ -d "${_node_cache:h}" ]] || mkdir -p "${_node_cache:h}"
+    print -r -- "$_node_ans" >| "$_node_cache"
+  fi
+  [[ "${_node_ans##* }" == 1 ]] && export NODE_OPTIONS="$NODE_OPTIONS --disable-warning=ExperimentalWarning"
+  unset _node_real _node_cache _node_ans
 fi
 export PATH="/usr/bin/python3:$PATH"
 export PATH="$HOME/bin:$PATH"
