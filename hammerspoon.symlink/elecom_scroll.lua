@@ -3,7 +3,7 @@ local properties = eventtap.event.properties
 local types = eventtap.event.types
 local mouseAssistant = "jp.co.elecom.MouseAssistant"
 local buttonStep = 20   -- MouseAssistant 每次送出的捲動量（px）
-local scrollStep = 160  -- 每按一下想捲的總距離（px）
+local scrollStep = 80   -- 每按一下想捲的總距離（px）（原 160，減半）
 
 -- ── 平滑捲動（ease-in / ease-out）──────────────────────────────
 -- 攔下 MouseAssistant 的整段捲動，改由這裡用 ~120Hz 分小步送出：
