@@ -2,38 +2,12 @@ package statusline
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
-	"syscall"
-	"unsafe"
 
-	"github.com/htlin/claude-tools/internal/hooks/killtimer"
 	"github.com/htlin/claude-tools/internal/protocol"
 	"github.com/htlin/claude-tools/pkg/context"
 )
-
-// getTermWidth returns the terminal width in columns, or 0 if unknown.
-func getTermWidth() int {
-	// Open /dev/tty directly — works even when all fds are piped
-	tty, err := os.Open("/dev/tty")
-	if err != nil {
-		return 0
-	}
-	defer tty.Close()
-
-	var ws struct {
-		Row, Col, Xpixel, Ypixel uint16
-	}
-	_, _, errno := syscall.Syscall(syscall.SYS_IOCTL,
-		tty.Fd(),
-		syscall.TIOCGWINSZ,
-		uintptr(unsafe.Pointer(&ws)))
-	if errno == 0 && ws.Col > 0 {
-		return int(ws.Col)
-	}
-	return 0
-}
 
 const narrowThreshold = 80
 
@@ -212,21 +186,13 @@ func Render(data *protocol.StatuslineInput) {
 	// 	fmt.Printf("%s\n", "\033[K")
 	// }
 
-	// Line 3: RAM/CPU/PID (commented out; kill timer kept, shown only when active)
+	// Line 3: RAM/CPU/PID (commented out)
 	// userHost := getUserHost()
 	// ramMB, cpuPct, pid := getClaudeProcessStats()
 	// fmt.Printf("%s%s%s%s ", ClearLine, Dim, IconUser, Reset)
 	// fmt.Printf("%s%s%s ", Gray, userHost, Reset)
 	// ramColor := getRamColor(ramMB)
 	// fmt.Printf("%s✿ %dMB%s %s✿ %.1f%% on %d%s ", ramColor, ramMB, Reset, Gray, cpuPct, pid, Reset)
-	// Show kill timer countdown if active
-	_, _, pid := getClaudeProcessStats()
-	if pid > 0 {
-		if m := killtimer.ReadMarker(pid); m != nil {
-			secs := m.SecondsRemaining()
-			fmt.Printf("%s%s%s %dm%02ds%s\n", ClearLine, Orange, IconTimerSand, secs/60, secs%60, Reset)
-		}
-	}
 	// Show vim mode with saved IM indicator
 	// if savedIMShort != "" && vimMode != "INSERT" {
 	// 	fmt.Printf("%s%s%s%s %s(%s)%s\n", vimColor, IconVim, vimMode, Reset, Dim, savedIMShort, Reset)

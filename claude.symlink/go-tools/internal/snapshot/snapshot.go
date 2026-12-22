@@ -32,7 +32,7 @@ const (
 )
 
 // snapshotDir is the directory for snapshot files. Tests can override this.
-var snapshotDir = "/tmp"
+var snapshotDir = config.TempDir
 
 // cwdHash returns a deterministic 8-hex-char hash of the CWD path.
 func cwdHash(cwd string) string {

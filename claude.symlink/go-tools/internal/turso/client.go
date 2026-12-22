@@ -1,3 +1,5 @@
+//go:build cgo && (darwin || linux)
+
 // Package turso wraps libSQL embedded-replica access for prompt capture.
 // Writes are local-first; Sync() pushes/pulls against the cloud DB.
 package turso
@@ -126,10 +128,4 @@ func (c *Client) countRows() (int, error) {
 	var n int
 	err := c.db.QueryRow(`SELECT COUNT(*) FROM prompts`).Scan(&n)
 	return n, err
-}
-
-// DefaultDBPath returns the canonical local replica path.
-func DefaultDBPath() string {
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".claude", "state", "prompts.db")
 }

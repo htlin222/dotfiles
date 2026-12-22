@@ -1,10 +1,11 @@
 package statusline
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/htlin/claude-tools/internal/config"
 )
 
 // handleVimModeIMSwitch manages input method based on vim mode.
@@ -22,8 +23,8 @@ func handleVimModeIMSwitch(currentMode, transcriptPath string) string {
 		sessionID = filepath.Base(transcriptPath)
 		sessionID = strings.TrimSuffix(sessionID, ".jsonl")
 	}
-	imStateFile := fmt.Sprintf("/tmp/claude_im_state_%s", sessionID)
-	modeStateFile := fmt.Sprintf("/tmp/claude_vim_mode_%s", sessionID)
+	imStateFile := config.TempPath("claude_im_state_" + sessionID)
+	modeStateFile := config.TempPath("claude_vim_mode_" + sessionID)
 
 	// Cleanup old state files periodically (every ~100 calls)
 	cleanupOldStateFiles()
@@ -68,21 +69,6 @@ func handleVimModeIMSwitch(currentMode, transcriptPath string) string {
 	return imShortName(savedIM)
 }
 
-// findIMSelect returns path to im-select if available, empty string otherwise.
-// Used as fallback on non-macOS platforms.
-func findIMSelect() string {
-	paths := []string{
-		"/opt/homebrew/bin/im-select", // macOS ARM
-		"/usr/local/bin/im-select",    // macOS Intel
-	}
-	for _, p := range paths {
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	return ""
-}
-
 // imShortName converts full IM identifier to short display name.
 func imShortName(im string) string {
 	if im == "" {
@@ -123,11 +109,11 @@ func cleanupOldStateFiles() {
 		return
 	}
 
-	files, err := filepath.Glob("/tmp/claude_im_state_*")
+	files, err := filepath.Glob(config.TempPath("claude_im_state_*"))
 	if err != nil {
 		return
 	}
-	files2, _ := filepath.Glob("/tmp/claude_vim_mode_*")
+	files2, _ := filepath.Glob(config.TempPath("claude_vim_mode_*"))
 	files = append(files, files2...)
 
 	cutoff := getUnixTime() - 86400 // 24 hours ago

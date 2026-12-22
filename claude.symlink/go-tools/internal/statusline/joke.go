@@ -8,12 +8,15 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/htlin/claude-tools/internal/config"
 )
 
-const (
-	jokeCache     = "/tmp/claude_dad_joke_cache"
-	jokeLock      = "/tmp/claude_dad_joke_lock"
-	cacheInterval = 5 * time.Minute
+const cacheInterval = 5 * time.Minute
+
+var (
+	jokeCache = config.TempPath("claude_dad_joke_cache")
+	jokeLock  = config.TempPath("claude_dad_joke_lock")
 )
 
 // GetDadJoke returns a dad joke, with 5-minute caching.

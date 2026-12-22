@@ -15,7 +15,7 @@ set -euo pipefail
 log() { printf '\033[36m==>\033[0m %s\n' "$*"; }
 
 # ---------------------------------------------------------------------------
-# 1. The same apt packages start/setup_linux.sh installs.
+# 1. The same apt packages install.sh installs.
 #
 # Installing them HERE means they land in the prebuild snapshot. When the
 # dotfiles installer runs later at codespace-creation time, its `apt install`
@@ -26,7 +26,7 @@ sudo apt-get update -qq
 # One at a time: a single package missing from this Ubuntu release would
 # otherwise take the whole prebuild down with it under `set -e`.
 for pkg in zsh tmux neovim git curl wget ripgrep fd-find fzf bat eza zoxide \
-           build-essential unzip fontconfig; do
+           build-essential unzip fontconfig sox; do
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$pkg" \
     || echo "  (skipped: $pkg unavailable)" >&2
 done

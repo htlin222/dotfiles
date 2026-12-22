@@ -7,12 +7,13 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/htlin/claude-tools/internal/config"
 )
 
-const (
-	statusDir = "/tmp/tmux_claude_cache/pane_status"
-	staleAge  = 5 * time.Minute
-)
+const staleAge = 5 * time.Minute
+
+var statusDir = config.TempPath(filepath.Join("tmux_claude_cache", "pane_status"))
 
 // GetTmuxPane returns the numeric pane ID from $TMUX_PANE (strips leading %).
 // Returns empty string if not in tmux.

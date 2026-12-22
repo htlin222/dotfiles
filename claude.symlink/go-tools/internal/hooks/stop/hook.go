@@ -3,7 +3,6 @@ package stop
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -15,12 +14,10 @@ import (
 
 	"github.com/htlin/claude-tools/internal/config"
 	"github.com/htlin/claude-tools/internal/hooks/busy"
-	"github.com/htlin/claude-tools/internal/hooks/killtimer"
 	"github.com/htlin/claude-tools/internal/hooks/sessiontimer"
 	"github.com/htlin/claude-tools/internal/protocol"
 	"github.com/htlin/claude-tools/internal/snapshot"
 	"github.com/htlin/claude-tools/internal/turso"
-	"github.com/htlin/claude-tools/pkg/ansi"
 	"github.com/htlin/claude-tools/pkg/groq"
 	"github.com/htlin/claude-tools/pkg/metrics"
 	"github.com/htlin/claude-tools/pkg/notify"
@@ -63,9 +60,6 @@ func Run() {
 		}
 	}
 
-	// TTS: say the repo name (fire-and-forget)
-	notify.Say(folderName)
-
 	// Feature 2: Notification with last assistant message.
 	// Codex's Stop payload may omit last_assistant_message, so fall back
 	// to extracting it from the transcript (Claude or Codex format).
@@ -106,11 +100,6 @@ func Run() {
 	}
 	notify.SendWithTags(title, body, tags)
 
-	// Feature 2.1: speak the summary aloud after the repo-name clip.
-	// Blocks briefly until playback starts; the audio process itself
-	// outlives the hook.
-	notify.SaySummary(body)
-
 	// Feature 2.5: Save context snapshot for @LAST
 	if data.TranscriptPath != "" || data.LastAssistantMessage != "" {
 		snapshot.Generate(data.TranscriptPath, cwd, sessionID, data.LastAssistantMessage)
@@ -129,18 +118,6 @@ func Run() {
 
 	// Print session duration
 	sessiontimer.PrintDuration()
-
-	// Start kill timer for idle session cleanup (opt-in via CLAUDE_STOP_AND_KILL=true)
-	if strings.EqualFold(os.Getenv("CLAUDE_STOP_AND_KILL"), "true") {
-		if claudePID := killtimer.FindClaudePID(); claudePID > 0 {
-			if err := killtimer.Start(claudePID, sessionID); err != nil {
-				fmt.Fprintf(os.Stderr, "killtimer: %v\n", err)
-			} else {
-				fmt.Fprintf(os.Stderr, "%s%s  Auto-kill in 10m (PID %d)%s\n",
-					ansi.BrightYellow, ansi.IconHourglass, claudePID, ansi.Reset)
-			}
-		}
-	}
 
 	// Best-effort flush of the local libSQL replica to Turso cloud — picks up
 	// anything the userprompt-spawned sync subprocess didn't finish in time.

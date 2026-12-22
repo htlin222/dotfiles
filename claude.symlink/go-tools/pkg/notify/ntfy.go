@@ -1,4 +1,4 @@
-// Package notify plays a local notification sound and optionally pushes
+// Package notify plays a short synthesized beep and optionally pushes
 // the message to a remote ntfy topic for phone delivery.
 //
 // Remote ntfy path: `ntfy publish` to the NTFY_TOPIC topic (env var or
@@ -9,11 +9,9 @@ package notify
 import (
 	"os"
 	"os/exec"
-	"runtime"
 	"strings"
 
 	"github.com/htlin/claude-tools/pkg/dotenv"
-	"github.com/htlin/claude-tools/pkg/elevenlabs"
 )
 
 // topic resolves NTFY_TOPIC via pkg/dotenv: env var, then macOS Keychain
@@ -84,62 +82,19 @@ func SendSimple(body string) error {
 	return cmd.Start()
 }
 
-// playSound plays a notification sound (fire-and-forget, macOS only).
+// toneArgs makes sox synthesize a short electronic beep live (-n = no input
+// file, -d = default audio device): 0.15 s sine wave at 880 Hz, faded at both
+// ends to avoid clicks.
+var toneArgs = []string{"-q", "-n", "-d", "synth", "0.15", "sine", "880", "fade", "0.01", "0.15", "0.03", "vol", "0.3"}
+
+// playSound plays the beep (fire-and-forget) the same way on every OS.
+// Without sox it rings the terminal bell.
 func playSound() {
-	if runtime.GOOS != "darwin" {
+	if exec.Command("sox", toneArgs...).Start() == nil {
 		return
 	}
-	cmd := exec.Command("afplay", "/System/Library/Sounds/Submarine.aiff")
-	cmd.Start()
-}
-
-// sayCmd tracks the playback process started by Say so SaySummary can
-// wait for it and speak afterwards instead of talking over it.
-var sayCmd *exec.Cmd
-
-// Say speaks text via ElevenLabs TTS, falling back to the built-in
-// macOS `say` voice when no API key is configured or synthesis fails.
-// Audio is cached per phrase, so only the first utterance of a given
-// text pays the API round-trip; playback itself is fire-and-forget.
-func Say(text string) {
-	if runtime.GOOS != "darwin" || text == "" {
-		return
+	if tty, err := os.OpenFile("/dev/tty", os.O_WRONLY, 0); err == nil {
+		_, _ = tty.WriteString("\a")
+		_ = tty.Close()
 	}
-	var cmd *exec.Cmd
-	if path, err := elevenlabs.FetchToCache(text); err == nil {
-		cmd = exec.Command("afplay", path)
-	} else {
-		cmd = exec.Command("say", "-v", "Samantha", text)
-	}
-	if cmd.Start() == nil {
-		sayCmd = cmd
-	}
-}
-
-// maxSpokenRunes caps how much dynamic text gets spoken aloud.
-const maxSpokenRunes = 300
-
-// SaySummary speaks dynamic per-turn text (e.g. the Groq TLDR) via
-// ElevenLabs, falling back to macOS `say`. Synthesis runs while any
-// in-flight Say clip is still playing; playback then waits for that
-// clip to finish so the two never overlap. Audio is NOT cached —
-// summaries are unique per turn. Blocks until playback has started.
-func SaySummary(text string) {
-	if runtime.GOOS != "darwin" || text == "" {
-		return
-	}
-	if runes := []rune(text); len(runes) > maxSpokenRunes {
-		text = string(runes[:maxSpokenRunes])
-	}
-	var cmd *exec.Cmd
-	if path, err := elevenlabs.FetchTemp(text); err == nil {
-		cmd = exec.Command("afplay", path)
-	} else {
-		cmd = exec.Command("say", "-v", "Samantha", text)
-	}
-	if sayCmd != nil {
-		_ = sayCmd.Wait()
-		sayCmd = nil
-	}
-	cmd.Start()
 }

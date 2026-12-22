@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/htlin/claude-tools/internal/config"
 	"github.com/htlin/claude-tools/internal/hooks/busy"
-	"github.com/htlin/claude-tools/internal/hooks/killtimer"
 	"github.com/htlin/claude-tools/internal/protocol"
 	"github.com/htlin/claude-tools/internal/snapshot"
 	"github.com/htlin/claude-tools/internal/state"
@@ -50,13 +50,6 @@ func isSyntheticPrompt(prompt string) bool {
 
 // Run executes the user prompt hook.
 func Run() {
-	// Cancel any pending kill timer — user is still active
-	if strings.EqualFold(os.Getenv("CLAUDE_STOP_AND_KILL"), "true") {
-		if claudePID := killtimer.FindClaudePID(); claudePID > 0 {
-			killtimer.Cancel(claudePID)
-		}
-	}
-
 	if pane := busy.GetTmuxPane(); pane != "" {
 		busy.SetBusy(pane)
 	}
@@ -148,7 +141,7 @@ func Run() {
 	const maxImgLoad = 10
 	screenshotDir := os.Getenv("SCREENSHOT_DIR")
 	if screenshotDir == "" {
-		screenshotDir = "/tmp/screenshot"
+		screenshotDir = config.TempPath("screenshot")
 	}
 	var imgPaths []string
 	if allMatches := imgRe.FindAllStringSubmatch(prompt, -1); len(allMatches) > 0 {
