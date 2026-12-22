@@ -3,10 +3,11 @@ package statusline
 import (
 	"bufio"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/htlin/claude-tools/internal/config"
 )
 
 // transcriptMessage represents a message in the transcript
@@ -164,7 +165,7 @@ func getFirstPrompt(transcriptPath string, maxLen int) string {
 	// Session state file
 	sessionID := filepath.Base(transcriptPath)
 	sessionID = strings.TrimSuffix(sessionID, ".jsonl")
-	stateFile := fmt.Sprintf("/tmp/claude_first_prompt_%s", sessionID)
+	stateFile := config.TempPath("claude_first_prompt_" + sessionID)
 
 	// Check if we already have it saved (format: prompt\nTIMESTAMP)
 	if data, err := os.ReadFile(stateFile); err == nil {
@@ -194,7 +195,7 @@ func getFirstPromptTime(transcriptPath string) string {
 
 	sessionID := filepath.Base(transcriptPath)
 	sessionID = strings.TrimSuffix(sessionID, ".jsonl")
-	stateFile := fmt.Sprintf("/tmp/claude_first_prompt_%s", sessionID)
+	stateFile := config.TempPath("claude_first_prompt_" + sessionID)
 
 	// Read saved timestamp (format: prompt\nTIMESTAMP)
 	if data, err := os.ReadFile(stateFile); err == nil {

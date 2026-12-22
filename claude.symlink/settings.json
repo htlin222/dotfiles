@@ -141,6 +141,29 @@
 				]
 			}
 		],
+		"Notification": [
+			{
+				"matcher": "permission_prompt|idle_prompt|elicitation_dialog|agent_needs_input",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "claude-hooks notification",
+						"async": true
+					}
+				]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "claude-hooks stop",
+						"async": true
+					}
+				]
+			}
+		],
 		"SubagentStop": [
 			{
 				"hooks": [
@@ -155,7 +178,7 @@
 	},
 	"statusLine": {
 		"type": "command",
-		"command": "command -v claude-statusline >/dev/null && claude-statusline || echo '[!] claude-statusline not found. Run: cd ~/.dotfiles/claude.symlink/go-tools && make'"
+		"command": "claude-statusline"
 	},
 	"enabledPlugins": {
 		"cloudflare@cloudflare": true,

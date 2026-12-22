@@ -83,22 +83,22 @@
 
 ### 工具和文件
 
-- **主腳本**：`/Users/htlin/enrich-note/run_batch.py`
+- **主腳本**：`~/enrich-note/run_batch.py`
   - 支持題號範圍：114-110 年各 001-100 題（共 500 題）
   - 並行度：5 線程
   - 流程：Round-1 (OE ask) → Round-2 (追問高頻考點) → Write Note
 
-- **配置**：`/Users/htlin/enrich-note/.env`
+- **配置**：`~/enrich-note/.env`
   - MCQ_API_BASE、MCQ_API_KEY、MCQ_USER_EMAIL
 
-- **說明文檔**：`/Users/htlin/enrich-note/BUILD_NOTES.md`
+- **說明文檔**：`~/enrich-note/BUILD_NOTES.md`
 
 ### 執行方式
 
 **只能在交互式 Claude Code 會話中運行**（OpenEvidence MCP 需要 OAuth 授權）
 
 ```bash
-cd /Users/htlin/enrich-note
+cd ~/enrich-note
 python3 run_batch.py
 ```
 
