@@ -172,3 +172,9 @@ config.symlink/opencode/package-lock.json
 
 # Home cleanup: generated files and machine-local state
 node_modules/
+
+# Backups and app logs
+*.bak
+*.log
+.ipynb_checkpoints/
+pyscripts.symlink/build/

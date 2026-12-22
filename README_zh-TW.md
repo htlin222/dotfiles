@@ -20,72 +20,26 @@ enableToc: false
 - **tmux** 終端多工管理
 - **Git** 設定檔與實用別名
 - **現代化命令列工具**：fzf、ripgrep、fd、lsd、lazygit 等
-- **自動化安裝**：透過 bootstrap 腳本一鍵設定
+- **自動化安裝**：`install.sh` 一鍵設定
 - **Homebrew** 套件管理與 Brewfile
 
 ## 快速開始
 
-### 前置需求
-
-- macOS（已測試）或 Linux
-- Git
-- 網路連線
-
-### 1. 將預設 Shell 改為 Zsh
-
-```bash
-sudo -v && \
-chsh -s /bin/zsh && \
-touch ~/.hushlogin
-```
-
-### 2. 安裝 Homebrew
-
-[Homebrew](https://brew.sh/index_zh-tw) 是 macOS 缺少的套件管理工具。
-
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-# 請依照指示將 Homebrew 加入 PATH
-```
-
-### 3. 複製此專案
-
 ```bash
 git clone https://github.com/htlin222/dotfiles.git ~/.dotfiles
+~/.dotfiles/install.sh
 ```
 
-### 4. 透過 Brewfile 安裝套件
+這樣就好，macOS 和 Linux（apt）用同一個指令。它會安裝套件、設定 zsh 與 tmux，再連結設定檔。除了系統密碼不會問任何問題，原有檔案會移到 `*.backup`，重複執行也沒關係。
 
-```bash
-brew bundle --file="~/.dotfiles/Brewfile"
-brew cleanup --prune=all
-rm -rf "$(brew --cache)"
-```
+| 指令 | 作用 |
+| --- | --- |
+| `./install.sh` | 全部執行 |
+| `./install.sh --full` | 全部執行，並安裝 `Brewfile` 的約 600 個套件，而不是只裝 `Brewfile.core` 的必備套件 |
+| `./install.sh link` | 只連結設定檔 |
+| `./install.sh check` | 只回報缺了什麼，不做任何變更 |
 
-### 5. 執行 dotfiles 設定
-
-```bash
-cd ~/.dotfiles/start
-./link_dotfiles
-```
-
-這會將設定檔以符號連結（symlink）的方式連結到你的家目錄。
-
-## Oh-My-Zsh 設定
-
-```bash
-# 安裝 Oh-My-Zsh
-sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-# 安裝外掛
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-git clone https://github.com/jeffreytse/zsh-vi-mode $ZSH_CUSTOM/plugins/zsh-vi-mode
-git clone https://github.com/qoomon/zsh-lazyload $ZSH_CUSTOM/plugins/zsh-lazyload
-git clone https://github.com/MichaelAquilina/zsh-you-should-use.git $ZSH_CUSTOM/plugins/you-should-use
-git clone https://github.com/Aloxaf/fzf-tab ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/fzf-tab
-```
+步驟可以組合，例如 `./install.sh packages hooks`。詳見 `./install.sh --help`。
 
 ## 包含內容
 
@@ -124,10 +78,10 @@ pyenv deactivate
 
 ## macOS 系統設定
 
-套用建議的 macOS 設定：
+選用，`install.sh` 不會自動執行。請先看過內容：其中一項會關閉 macOS 開啟下載 App 前的警告。
 
 ```bash
-sh ~/.dotfiles/macos.sh
+~/.dotfiles/osx/set-defaults.sh
 ```
 
 ## 疑難排解
@@ -166,7 +120,7 @@ sudo xattr -r -d com.apple.quarantine /path/to/app.app
 - 安裝軟體套件
 - 變更 Shell 設定
 
-**在執行任何 bootstrap 腳本前，請務必備份現有的 dotfiles。**
+**在執行安裝腳本前，請務必備份現有的 dotfiles。**
 
 ## 授權條款
 

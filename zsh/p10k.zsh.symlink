@@ -3,7 +3,7 @@
 # If on this device ~/.p10k.zsh is a REGULAR FILE (not a symlink to this):
 #   1. command cp ~/.p10k.zsh ~/.p10k.zsh.bak-$(date +%Y%m%d)   # backup old
 #   2. command ln -sf "$HOME/.dotfiles/zsh/p10k.zsh.symlink" ~/.p10k.zsh
-# (start/link_dotfiles also does this automatically and prompts to backup.)
+# (./install.sh link also does this automatically.)
 #
 # Right prompt trimmed 2026-06-12: each enabled segment costs ~1-2ms per
 # prompt even when it displays nothing (stock everything-on list cost

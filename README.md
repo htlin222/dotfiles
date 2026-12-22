@@ -30,7 +30,6 @@ Personal dotfiles for macOS development environment, featuring **Zsh**, **Neovim
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Quick Start](#quick-start)
-- [Oh-My-Zsh Setup](#oh-my-zsh-setup)
 - [What's Included](#whats-included)
 - [Optional: Fix Homebrew PATH](#optional-fix-homebrew-path)
 - [Optional: Python Setup with pyenv](#optional-python-setup-with-pyenv)
@@ -59,88 +58,26 @@ Personal dotfiles for macOS development environment, featuring **Zsh**, **Neovim
 - **Hammerspoon** for macOS automation and window management
 - **Git** configuration with useful aliases
 - **Modern CLI tools**: fzf, ripgrep, fd, lsd, lazygit, and more
-- **Automated setup** via bootstrap scripts
+- **One-command setup** via `install.sh`
 - **Homebrew** package management with Brewfile
 
 ## Quick Start
 
 ```bash
-# 1. Clone the repo
 git clone https://github.com/htlin222/dotfiles.git ~/.dotfiles
-
-# 2. Install Homebrew (if not already installed)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# 3. Install packages
-brew bundle --file="~/.dotfiles/Brewfile"
-
-# 4. Symlink dotfiles
-cd ~/.dotfiles/start && ./link_dotfiles
+~/.dotfiles/install.sh
 ```
 
-> For a detailed walkthrough, see the [step-by-step guide](#step-by-step-installation) below.
+That's all: the same command on macOS and Linux (apt). It installs the packages, sets up zsh and tmux, and links the dotfiles. It never asks questions beyond your system password, moves any file it would replace to `*.backup`, and is safe to re-run.
 
-### Step-by-step Installation
+| Command | What it does |
+| --- | --- |
+| `./install.sh` | Everything |
+| `./install.sh --full` | Everything, with all ~600 packages in `Brewfile` instead of the essentials in `Brewfile.core` |
+| `./install.sh link` | Only link the dotfiles |
+| `./install.sh check` | Report what is missing, change nothing |
 
-#### Prerequisites
-
-- macOS (tested) or Linux
-- Git
-- Internet connection
-
-#### 1. Change shell to Zsh
-
-```bash
-sudo -v && \
-chsh -s /bin/zsh && \
-touch ~/.hushlogin
-```
-
-#### 2. Install Homebrew
-
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-# Follow the instructions to add Homebrew to your PATH
-```
-
-#### 3. Clone this repository
-
-```bash
-git clone https://github.com/htlin222/dotfiles.git ~/.dotfiles
-```
-
-#### 4. Install packages via Brewfile
-
-```bash
-brew bundle --file="~/.dotfiles/Brewfile"
-brew cleanup --prune=all
-rm -rf "$(brew --cache)"
-```
-
-#### 5. Bootstrap dotfiles
-
-```bash
-cd ~/.dotfiles/start
-./link_dotfiles
-```
-
-This will symlink configuration files to your home directory.
-
-## Oh-My-Zsh Setup
-
-```bash
-# Install Oh-My-Zsh
-sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-# Install plugins
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-git clone https://github.com/jeffreytse/zsh-vi-mode $ZSH_CUSTOM/plugins/zsh-vi-mode
-git clone https://github.com/qoomon/zsh-lazyload $ZSH_CUSTOM/plugins/zsh-lazyload
-git clone https://github.com/MichaelAquilina/zsh-you-should-use.git $ZSH_CUSTOM/plugins/you-should-use
-git clone https://github.com/Aloxaf/fzf-tab ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/fzf-tab
-```
+Steps can be combined, e.g. `./install.sh packages hooks`. See `./install.sh --help`.
 
 ## What's Included
 
@@ -180,10 +117,10 @@ pyenv deactivate
 
 ## macOS Settings
 
-Apply recommended macOS settings:
+Optional, and not run by `install.sh`. Read it first: among other things it turns off the warning macOS shows before opening downloaded apps.
 
 ```bash
-sh ~/.dotfiles/macos.sh
+~/.dotfiles/osx/set-defaults.sh
 ```
 
 ## Troubleshooting
@@ -224,7 +161,7 @@ The scripts include operations that:
 - Install software packages
 - Change shell configurations
 
-**Always backup your existing dotfiles before running any bootstrap scripts.**
+**Always backup your existing dotfiles before running the installer.**
 
 ## License
 
