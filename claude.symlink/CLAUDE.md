@@ -1,16 +1,12 @@
-# SuperClaude
+# Global rules
 
 ## Env
 
 - **pkg**: node=pnpm, python=uv+venv
 - **rm**: use `rip` not `rm`
 - **alias**: use `command <tool>` for cp, mv, ln to bypass shell aliases
-
-## Essential Files
-
-@CORE.md
-@FLAGS.md
-@PERSONAS.md
+- **installed CLIs**: ast-grep, difft, shellcheck, sd, scc, yq, comby, hyperfine, watchexec, delta
+- **commit**: never auto-commit
 
 ## Delegation Rule
 
@@ -72,8 +68,8 @@ Config/docs (.md, CLAUDE.md, plans/\*, settings.json, Makefile, .gitignore, go-t
 
 - **起點是 ticket，不是程式碼**。沒票就先幫使用者把需求寫成一句可驗收的敘述。
 - **分支命名** `類型/範圍-動作`：`fix/connectors-error`、`feat/admin-analyze`。只用 `fix`/`feat` 兩個前綴。
-- **AI 開發循環**：`/develop` → `/simplify`（砍多餘抽象）→ `/code-review`（自審）→ 開 PR。
-  ⚠️ 中間兩步不可略過：跳過等於把 AI 的噪音丟給隊友 review。
+- **AI 開發循環**：實作 → `/simplify`（砍多餘抽象）→ `/code-review`（自審）→ 開 PR。
+  ⚠️ `/simplify` 與 `/code-review` 不可略過：跳過等於把 AI 的噪音丟給隊友 review。
 - **PR 要小、單一目的、寫「為什麼」**（「改了什麼」diff 自己會講）。不順手改風格、不順手重構。
 - **Review 兩層有序**：先 lint/AI 清機械問題，人再看設計方向與可讀性。
 - **CI** 在乾淨環境重建全部依賴再跑測試——證明的是「從零開始也會動」。
@@ -85,24 +81,6 @@ Config/docs (.md, CLAUDE.md, plans/\*, settings.json, Makefile, .gitignore, go-t
 **導入順序**（既有專案缺什麼就從上往下補）：
 分支命名+PR → lint 自動化 → unit test+CI → 部署腳本化 → integration/E2E → AI 輔助。
 紀律未成立就先上 AI，放大的會是錯誤流入正式環境的速度。
-
-**按需插入的關卡**（不是每次都跑，命中條件才跑）：
-
-| 條件                                                                          | Skill                                                          |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 要寫框架專屬程式碼（routing / 資料抓取 / 表單 / 驗證 / 狀態管理）             | `/source-check` — 從 lock 檔確認版本、抓官方文件、附來源       |
-| 跨模組邊界，或主張了編譯器驗證不到的性質（thread-safe / idempotent / 不變量） | `/doubt` — commit 前用乾淨 context 證偽，不要等 `/code-review` |
-| 功能要上正式機，含 retry / queue / 外部呼叫                                   | `/observability` — telemetry 跟測試一樣是跟功能一起寫          |
-| 要移除舊系統、舊 API，或改資料庫欄位                                          | `/deprecate` — schema 一律 expand/contract，絕不就地 rename    |
-| 任務跨多個 session                                                            | `/dev-docs` — 讓下一個 session 不用重新考古                    |
-
-## On-Demand (use --verbose or when needed)
-
-- COMMANDS.md - Full command reference
-- MCP.md - MCP server details
-- MODES.md - Mode details
-- PRINCIPLES.md - Design principles
-
 
 ## MCQ 批量筆記構建 (enrich-note 項目)
 

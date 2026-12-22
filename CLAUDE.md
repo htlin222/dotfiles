@@ -10,7 +10,7 @@ Personal macOS/Linux dotfiles. Topic-per-directory layout; anything named
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `start/`                   | Installers: `bootstrap`, `install`, `link_dotfiles`, `setup_linux.sh` + shared TUI in `start/lib/` (see its CLAUDE.md)                                                              |
 | `zsh/`                     | Modular zsh config, lazy plugin loading (see its CLAUDE.md)                                                                                                                         |
-| `claude.symlink/`          | `~/.claude` — global CLAUDE.md/CORE/FLAGS/PERSONAS/RTK, `settings.json`, 45 skills, hooks. **Mostly gitignored; only whitelisted paths are tracked** (see `.gitignore` lines 58–67) |
+| `claude.symlink/`          | `~/.claude` — global CLAUDE.md, `settings.json`, skills, hooks. **Mostly gitignored; only whitelisted paths are tracked** (see `.gitignore` lines 58–67) |
 | `claude.symlink/go-tools/` | Go source for `claude-hooks` + `claude-statusline` binaries (see its CLAUDE.md)                                                                                                     |
 | `config.symlink/`          | `~/.config` — ~90 app configs (nvim, ghostty, kitty, helix, yazi, …)                                                                                                                |
 | `config.symlink/nvim/`     | Live Neovim config: NvChad v2.5 + lazy.nvim                                                                                                                                         |
