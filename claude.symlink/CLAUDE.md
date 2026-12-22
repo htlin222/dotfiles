@@ -8,13 +8,6 @@
 - **installed CLIs**: ast-grep, difft, shellcheck, sd, scc, yq, comby, hyperfine, watchexec, delta
 - **commit**: never auto-commit
 
-## Delegation Rule
-
-Small edits (any Edit, ≤500-line Write) are allowed directly.
-Large edits (>500-line Write, multi-file refactors) → delegate to a subagent (Agent tool).
-Enforced by the `delegate-edits` PreToolUse hook (main session only; subagents are exempt).
-Config/docs (.md, CLAUDE.md, plans/\*, settings.json, Makefile, .gitignore, go-tools/\*\*) always allowed.
-
 ## Git Workflow — `develop` 為唯一整合點
 
 **預設假設**：repo 的 default branch 是 `develop`；`main` 只代表已上線的正式狀態。
