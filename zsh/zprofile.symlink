@@ -71,7 +71,10 @@ export PATH="$HOME/pyscripts:$PATH"
 export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_NO_ENV_HINTS=1
 export PATH="$HOME/Dropbox/scripts:$PATH"
-# export TMP=$HOME/Dropbox/tmp  # 移除：避免暫存檔寫進 Dropbox 被同步；改用系統預設 /tmp
+# Long-running herdr and tmux servers can still pass the old TMP to new panes.
+if [[ ${TMP-} == "$HOME/Dropbox/tmp" ]]; then
+  unset TMP
+fi
 export INBOX=$HOME/Dropbox/inbox
 # export PATH="$HOME/.pyenv/bin:$PATH"
 # export PYENV_ROOT="$HOME/.pyenv"
