@@ -59,8 +59,14 @@ if [[ "$TERM_PROGRAM" == "WarpTerminal" && -z "$WARP_FULL_ZSHRC" ]]; then
   export ENABLE_LSP_TOOLS=1
 
   # --- SSH agent --- (local sessions only; SSH brings its own via -A, or none)
-  if [[ -z "$SSH_AUTH_SOCK" && -z "$SSH_CONNECTION" ]]; then
-    eval "$(ssh-agent -s)" > /dev/null
+  # 共用單一 agent：先用 GNOME keyring 的，否則固定 socket 只起一個（不再每個 shell 起一個孤兒 agent）
+  if [[ -z "$SSH_CONNECTION" ]]; then
+    if [[ -S /run/user/$UID/keyring/.ssh ]]; then
+      export SSH_AUTH_SOCK=/run/user/$UID/keyring/.ssh
+    else
+      export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+      ssh-add -l >/dev/null 2>&1; [[ $? == 2 ]] && { rm -f "$SSH_AUTH_SOCK"; ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null; }
+    fi
   fi
   [[ -z "$SSH_CONNECTION" && -f ~/.ssh/id_ed25519_gitlab_kfsyscc ]] && { ssh-add -q ~/.ssh/id_ed25519_gitlab_kfsyscc 2>/dev/null &| }
 
@@ -378,13 +384,17 @@ add-zsh-hook precmd _set_term_title
 ### Extra Configs          ###
 ##############################
 
-# SSH Agent for GitLab — local sessions only. Forwarding-less SSH logins used to
-# spawn an orphan agent per login (leak); SSH should bring its own agent via -A.
-if [[ -z "$SSH_AUTH_SOCK" && -z "$SSH_CONNECTION" ]]; then
-  eval "$(ssh-agent -s)" > /dev/null
+# SSH agent：所有本機 shell 共用單一 agent（舊寫法每個 shell 起一個孤兒 agent，曾累積 200+ 個）
+# 優先用 GNOME keyring 的 agent；沒有就用固定 socket，只在 agent 不存在時才起一個。
+if [[ -z "$SSH_CONNECTION" ]]; then
+  if [[ -S /run/user/$UID/keyring/.ssh ]]; then
+    export SSH_AUTH_SOCK=/run/user/$UID/keyring/.ssh
+  else
+    export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+    ssh-add -l >/dev/null 2>&1; [[ $? == 2 ]] && { rm -f "$SSH_AUTH_SOCK"; ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null; }
+  fi
 fi
 # Background: key add talks to the agent socket (~11ms); nothing needs it at prompt time.
-# Local only: under SSH a forwarded passphrase-protected key could flash a pinentry.
 [[ -z "$SSH_CONNECTION" && -f ~/.ssh/id_ed25519_gitlab_kfsyscc ]] && { ssh-add -q ~/.ssh/id_ed25519_gitlab_kfsyscc 2>/dev/null &| }
 
 # GPG_TTY: pinentry-curses needs to know the real terminal, else it hangs/guesses
