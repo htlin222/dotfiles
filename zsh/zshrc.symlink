@@ -60,7 +60,7 @@ if [[ "$TERM_PROGRAM" == "WarpTerminal" && -z "$WARP_FULL_ZSHRC" ]]; then
 
   # --- SSH agent --- (local sessions only; SSH brings its own via -A, or none)
   # 共用單一 agent：先用 GNOME keyring 的，否則固定 socket 只起一個（不再每個 shell 起一個孤兒 agent）
-  if [[ -z "$SSH_CONNECTION" ]]; then
+  if [[ -z "$SSH_CONNECTION" && ( "$OSTYPE" != darwin* || -z "$SSH_AUTH_SOCK" ) ]]; then  # macOS: keep launchd's agent
     if [[ -S /run/user/$UID/keyring/.ssh ]]; then
       export SSH_AUTH_SOCK=/run/user/$UID/keyring/.ssh
     else
@@ -386,7 +386,7 @@ add-zsh-hook precmd _set_term_title
 
 # SSH agent：所有本機 shell 共用單一 agent（舊寫法每個 shell 起一個孤兒 agent，曾累積 200+ 個）
 # 優先用 GNOME keyring 的 agent；沒有就用固定 socket，只在 agent 不存在時才起一個。
-if [[ -z "$SSH_CONNECTION" ]]; then
+if [[ -z "$SSH_CONNECTION" && ( "$OSTYPE" != darwin* || -z "$SSH_AUTH_SOCK" ) ]]; then  # macOS: keep launchd's agent
   if [[ -S /run/user/$UID/keyring/.ssh ]]; then
     export SSH_AUTH_SOCK=/run/user/$UID/keyring/.ssh
   else
