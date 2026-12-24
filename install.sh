@@ -201,7 +201,9 @@ step_link() {
 
 # ---------------------------------------------------------------- hooks
 step_hooks() {
-  [ "$OS" = Darwin ] || return 0 # ~/.claude is only linked on macOS
+  # Build wherever ~/.claude is this repo's claude.symlink: always on macOS,
+  # and on a Linux machine that links it by hand.
+  [ "$OS" = Darwin ] || [ "$HOME/.claude" -ef "$DOTFILES_ROOT/claude.symlink" ] || return 0
   ui_step "Claude hooks"
   if ! have go; then
     ui_warn "go not found — run: ./install.sh packages hooks"
